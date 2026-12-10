@@ -100,5 +100,7 @@ Used when a character is reserved in HTML or isn't on your keyboard:
 ---
 
 ## 7. My Personal Notes & Mistakes
-*(Add 2–3 lines here after building today's `index.html` about anything that tripped you up)*
+*mistake in using imagee and video tag with alt option and controls respectively. 
+confusion in name, id , label and value.
+*
 -
