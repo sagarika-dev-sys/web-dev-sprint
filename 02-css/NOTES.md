@@ -125,4 +125,316 @@ Specificity is calculated as a 3-digit score: **(IDs, Classes/Attributes/Pseudo-
 | `p` | `(0, 0, 1)` | Lowest (1 element) |
 
 * **Inline styles** beat all of the above (`1, 0, 0, 0`).
-* **Tie-breaker:** When two selectors have the exact same specificity score (e.g., `.box` and `.card` on the same element), the
+* **Tie-breaker:** When two selectors have the exact same specificity score (e.g., `.box` and `.card` on the same element), the the **cascade** takes over and the **last rule declared** wins.
+
+---
+
+## 9. Use of `!important`
+```css
+h2 {
+  background-color: blue !important;
+}
+```
+* Marks a declaration as the **most specific rule possible**, overriding IDs, later cascade rules, and even inline styles.
+* **Interview/Best-Practice Note:** Avoid using `!important` in normal code because it breaks the natural cascade and makes debugging large stylesheets painful—reserve it only for overriding stubborn third-party/library styles.
+
+---
+
+## 10. Inheritance in CSS
+Child elements automatically inherit certain styling properties (mostly **text properties** like `color`, `font-family`, `font-size`, `text-align`) from their parent element.
+
+* **Non-inheritable properties:** Layout and box-model properties (`border`, `margin`, `padding`, `width`, `height`, `background-color`) do **not** inherit automatically.
+* **Non-inheritable elements:** Form elements like `<input>`, `<button>`, and `<textarea>` do **not** inherit `background-color`, `color`, or `font` from their parent container by default—to force them to inherit, explicitly set `background-color: inherit;` (or `color: inherit;`).
+
+
+
+
+---
+
+# Module 9: CSS Part 3 (Box Model, Display & Units)
+
+## 1. CSS Box Model
+Every HTML element is rendered as a rectangular box made of 4 layers: **Content → Padding → Border → Margin**.
+
+```text
++-----------------------------+                 +-------------------+
+|            Width            |                 |                   |
+|         <--------->         |                 |                   |
+|       ^ +---------+         |     Margin      |                   |
+|       | |         |         |  <----------->  |   Adjacent Box    |
+|Height | | content |         |                 |                   |
+|       | |         |         |                 |                   |
+|       v +---------+         |                 |                   |
+|              ^              |                 |                   |
+|              | Padding      |                 |                   |
+|              v              |                 |                   |
++-----------------------------+                 +-------------------+
+Border
+```
+
+* **Content (`width` & `height`):** Inner area holding text or images.
+* **Padding:** Transparent space *inside* the border (between content and border).
+* **Border:** Line wrapping around the padding and content.
+* **Margin:** Transparent space *outside* the border (separating two adjacent boxes).
+
+---
+
+## 2. Border Properties
+* **Border Shorthand (`width | style | color`):**
+  ```css
+  border: 2px solid black;
+  ```
+* **Individual Border Sides:** Style one side at a time using `border-top`, `border-right`, `border-bottom`, or `border-left` (e.g., `border-left: 4px dashed blue;`).
+* **`border-radius`:** Rounds the corners of a box.
+  * `border-radius: 10px;` → rounded corners.
+  * `border-radius: 50%;` → turns a square (`width == height`) into a **circle**.
+  * Individual corners: `border-top-right-radius: 15px;`.
+
+---
+
+## 3. Padding Shorthands
+| Pattern | Syntax | Applies To |
+| :--- | :--- | :--- |
+| **i. 1 value (all 4 sides)** | `padding: 50px;` | Top, Right, Bottom, Left = `50px` |
+| **ii. 2 values** | `padding: 1px 2px;` | Top & Bottom = `1px` \| Left & Right = `2px` |
+| **iii. 3 values** | `padding: 1px 2px 3px;` | Top = `1px` \| Left & Right = `2px` \| Bottom = `3px` |
+| **iv. 4 values (clockwise)** | `padding: 1px 2px 3px 4px;` | Top = `1px` \| Right = `2px` \| Bottom = `3px` \| Left = `4px` |
+
+*(Individual sides: `padding-top`, `padding-right`, `padding-bottom`, `padding-left`.)*
+
+---
+
+## 4. Margin & Its Shorthands
+Controls spacing **outside** the border between elements. Uses the exact same 1–4 value shorthand rules as padding:
+
+| Pattern | Syntax Example | Applies To |
+| :--- | :--- | :--- |
+| **i. 1 value (all 4 sides)** | `margin: 20px;` | All 4 sides = `20px` |
+| **ii. 2 values** | `margin: 10px 30px;` | Top & Bottom = `10px` \| Left & Right = `30px` |
+| **iii. 3 values** | `margin: 10px 20px 40px;` | Top = `10px` \| Left & Right = `20px` \| Bottom = `40px` |
+| **iv. 4 values (clockwise)** | `margin: 20px 1em 40px 2em;` | Top = `20px` \| Right = `1em` \| Bottom = `40px` \| Left = `2em` |
+
+*(Quick tip: `margin: 0 auto;` horizontally centers a fixed-width block element inside its parent.)*
+
+---
+
+## 5. `display` Property
+* **i. `display: inline`:** Elements sit on the same line; ignore `width`, `height`, and vertical margins.
+* **ii. `display: block`:** Forces a new line and stretches across the full available width.
+* **iii. `display: inline-block`:** Best of both—sits side-by-side in a single line **and** respects `width`, `height`, `padding`, and vertical `margin`.
+* **iv. `display: none`:** Completely hides the element and removes it from the page layout (takes zero space).
+
+### Block vs. Inline Conclusions
+| Block | Inline |
+| :--- | :--- |
+| Always starts on a new line. | Does not start on a new line. |
+| Takes up as much horizontal space as possible (full width of container or viewport). | Only uses as much horizontal space as required by its content. |
+| Respects `width` and `height` CSS properties. | Does **not** accept `width` and `height` CSS properties. |
+| Horizontal and vertical margins both work. | Margins work horizontally, but **not** vertically. |
+| Padding works cleanly on all 4 sides. | Padding works on all sides, but top & bottom padding may overlap surrounding elements. |
+
+---
+
+## 6. Relative Units: `em` vs. `rem`
+* **`em`:** Relative to the **`font-size` of the parent** (for `font-size`) or the **element's own `font-size`** (for properties like `padding` and `margin`).
+* **`rem` (Root `em`):** Always relative to the **`font-size` of the root `<html>` element** (browser default: `16px`, so `2rem = 32px` everywhere).
+
+### Disadvantage of `em` — The Snowball Effect
+When elements with `font-size: 2em` are nested inside each other (e.g., `div > div > div`), each child multiplies its parent's already-scaled size (`16px` → `32px` → `64px` → `128px`), causing sizes to blow up or shrink uncontrollably. **Fix:** Use **`rem`** so every element scales consistently off one fixed root size.
+
+> **Interview Gotcha (Why `<li>` Bullets Disappear with `display: inline`):**
+> * **Q:** When you change `<li>` elements to `display: inline` to align a list in a single horizontal line, why do the bullet points vanish?
+> * **A:** By default, `<li>` elements have `display: list-item` (not `block`), which is the specific display mode that generates the bullet marker (`::marker`). Overriding it to `display: inline` (or `inline-block`) removes `list-item` behavior, so the browser stops rendering the bullets.
+
+
+---
+
+# Module 10: CSS Part 4 (Effects, Transforms & Positioning)
+
+## 1. Alpha Channel vs. `opacity`
+| Property | Syntax Example | What It Affects |
+| :--- | :--- | :--- |
+| **Alpha Channel** | `background-color: rgba(255, 0, 0, 0.5);`<br>*(or `rgb(255, 0, 0, 0)` / 8-digit hex `#ff000080`)* | Sets transparency (`0` = hidden, `1` = fully visible) **only for that specific color** (e.g., background fades while child text stays 100% solid). |
+| **`opacity`** | `opacity: 0.5;` | Sets transparency (`0` to `1`) for the **entire element and all its children** (text, borders, buttons, images all fade together). |
+
+---
+
+## 2. CSS Transitions
+Smoothly animates an element from one CSS state to another (most commonly paired with `:hover`) instead of snapping instantly.
+
+```css
+div {
+  height: 100px;
+  width: 100px;
+  background-color: teal;
+  transition: 2s; /* applies to all animatable properties */
+}
+
+div:hover {
+  background-color: coral;
+  border-radius: 50%;
+}
+```
+
+### Transition Shorthand (For a Specific Property)
+```css
+/* property | duration | timing-function | delay */
+transition: margin-top 2s ease-in-out 0.2s;
+```
+* **`transition-property`:** Specific property to animate (e.g., `background-color`, `transform`, or `all`).
+* **`transition-duration`:** How long the animation takes (`s` or `ms`).
+* **`transition-timing-function`:** Controls the speed curve over time (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `steps()`, `cubic-bezier()`). *(Check MDN's `transition-timing-function` docs to preview the exact acceleration curves.)*
+* **`transition-delay`:** Wait time before the transition begins.
+
+---
+
+## 3. CSS `transform`
+Visually rotates, scales, moves, or skews an element without disturbing the layout of surrounding elements.
+
+| Function | Example | Behavior |
+| :--- | :--- | :--- |
+| **i. `rotate`** | `transform: rotate(45deg);` | Spins the element clockwise (`+deg`) or counter-clockwise (`-deg`). |
+| **ii. `scale`** | `transform: scale(1.5);`<br>`transform: scale(0.5, 2);` | Resizes element (`> 1` enlarges, `< 1` shrinks). Also supports `scaleX()` and `scaleY()`. |
+| **iii. `translate`** | `transform: translate(50px, -20px);` | Moves element along the X (right/left) and Y (down/up) axes. Also supports `translateX()` and `translateY()`. |
+| **iv. `skew`** | `transform: skew(30deg);` | Tilts/slants the element along the X or Y axis (`skewX()`, `skewY()`). |
+
+*(Tip: Combine multiple transforms in one line separated by spaces, e.g., `transform: rotate(20deg) scale(1.1);` — writing two separate `transform` rules will overwrite the first one.)*
+
+---
+
+## 4. `box-shadow`
+Adds a drop shadow around an element's frame.
+
+```css
+/* x-offset | y-offset | blur-radius | color */
+box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.3);
+```
+* **`x-offset`:** Horizontal shift (`+` right, `-` left).
+* **`y-offset`:** Vertical shift (`+` down, `-` up).
+* **`blur-radius`:** Higher value = softer, wider blur (`0` = sharp edge).
+* **`color`:** Shadow color (usually semi-transparent black via `rgba`).
+
+---
+
+## 5. `background-image` & `background-size`
+```css
+.banner {
+  background-image: url("photo.jpg");
+  background-size: cover;
+}
+```
+| `background-size` Value | Behavior |
+| :--- | :--- |
+| **`contain`** | Scales the image so the **entire image fits** inside the box without cropping (may leave empty space or tile/repeat). |
+| **`cover`** | Scales the image to **fill the entire box** with zero empty space (may crop edges to preserve aspect ratio). |
+| **`auto`** | Displays the image at its original natural dimensions (clips if larger than the box, repeats if smaller). |
+
+---
+
+## 6. `position` Property
+Controls how an element is placed in the document and whether `top`, `right`, `bottom`, and `left` offsets apply.
+
+| Value | Behavior |
+| :--- | :--- |
+| **i. `static`** | **Default.** Follows normal document flow; `top`, `right`, `bottom`, `left` have **no effect**. |
+| **ii. `relative`** | Offset relative to its **own normal spot** (its original space stays reserved in the layout). Also acts as the positioning anchor for `absolute` child elements. |
+| **iii. `absolute`** | Removed from normal flow (leaves no gap); positioned relative to its **nearest positioned (`non-static`) ancestor** (or the document itself if none exists). |
+
+*(Classic example — Smiley Face: Give the circular face `position: relative`, then place the eyes and mouth inside it with `position: absolute` and exact `top`/`left` coordinates so they lock cleanly onto the face.)*
+
+
+---
+
+# Module 11: CSS Part 5 (Flexbox)
+
+> **Activate Flexbox:** Add `display: flex;` to the parent (**flex container**) — its direct children automatically become **flex items**.
+
+## 1. Main Axis vs. Cross Axis
+Flexbox is a 1D layout model that aligns items along two perpendicular axes:
+
+```text
+                       cross axis start
+                              |
+                              v
+                  +-----------------------+
+                  |  [ 1 ]  [ 2 ]  [ 3 ]  |
+main axis  ------>|-----------------------|------>
+                  |           |           |
+                  +-----------------------+
+                              v
+                        cross axis end
+```
+
+* **i. Main Axis:** The primary direction flex items are laid out (default: **horizontal**, left → right). Controlled by `justify-content`.
+* **ii. Cross Axis:** Perpendicular to the main axis (default: **vertical**, top → bottom). Controlled by `align-items`, `align-content`, and `align-self`.
+* **Key Rule:** Changing `flex-direction` to `column` **swaps the axes** (Main Axis becomes vertical, Cross Axis becomes horizontal).
+
+---
+
+## 2. `flex-direction` *(on Container)*
+Sets the direction of the **Main Axis**:
+
+| Value | Direction |
+| :--- | :--- |
+| **`row`** *(default)* | Horizontal: Left → Right |
+| **`row-reverse`** | Horizontal: Right → Left |
+| **`column`** | Vertical: Top → Bottom |
+| **`column-reverse`** | Vertical: Bottom → Top |
+
+---
+
+## 3. `justify-content` *(on Container — Main Axis)*
+Distributes items and extra space along the **Main Axis**:
+
+| Value | Behavior |
+| :--- | :--- |
+| **`flex-start`** *(default)* | Packs items at the start of the main axis. |
+| **`flex-end`** | Packs items at the end of the main axis. |
+| **`center`** | Centers items along the main axis. |
+| **`space-between`** | First & last items touch edges; equal gaps between items. |
+| **`space-around`** | Equal space on both sides of every item (outer edges get half-space). |
+| **`space-evenly`** | Exact equal spacing between items and container edges. |
+
+---
+
+## 4. `flex-wrap` *(on Container)*
+Controls whether flex items stay squeezed onto one line or wrap onto new lines when the viewport shrinks:
+
+* **`nowrap`** *(default)*: Forces all items onto a single line (shrinks items if needed).
+* **`wrap`**: Moves overflowing items onto the next line along the cross axis.
+* **`wrap-reverse`**: Wraps items onto new lines in the reverse cross-axis direction.
+
+---
+
+## 5. `align-items` & `align-content` *(on Container — Cross Axis)*
+
+### `align-items` *(aligns items along the cross axis within each line)*
+* **`stretch`** *(default)* | **`flex-start`** | **`flex-end`** | **`center`** | **`baseline`** *(aligns text baselines)*.
+
+### `align-content` *(aligns multiple wrapped lines along the cross axis)*
+*(Only works when `flex-wrap: wrap` creates **multiple lines** of items.)*
+* **`stretch`** *(default)* | **`flex-start`** | **`flex-end`** | **`center`** | **`space-between`** | **`space-around`**.
+
+---
+
+## 6. `align-self` *(on Individual Item)*
+Overrides the container's `align-items` for **one specific flex item** along the cross axis:
+
+* **Values:** `flex-start` | `flex-end` | `center` | `baseline` | `stretch`.
+* *(Related item property: `order: <whole number>;` reorders individual flex items visually without changing the HTML.)*
+
+---
+
+## 7. Flex Sizing & Shorthand *(on Individual Item)*
+
+* **i. `flex-basis`:** Sets the initial size of a flex item along the **main axis** before remaining space is distributed (e.g., `flex-basis: 100px;`).
+* **ii. `flex-grow`:** Unitless ratio determining how much of the remaining free space an item takes (`0` by default — does not grow).
+* **iii. `flex-shrink`:** Unitless ratio determining how fast an item shrinks relative to siblings when the container overflows (`1` by default).
+
+### Flex Shorthand Patterns
+| Format | Example | Meaning |
+| :--- | :--- | :--- |
+| **`flex-grow \| flex-shrink \| flex-basis`** | `flex: 2 2 100px;` | Grows at `2`, shrinks at `2`, starts at `100px`. |
+| **`flex-grow \| flex-basis`** | `flex: 2 100px;` | Grows at `2`, starts at `100px`. |
+| **`flex-grow` (unitless)** | `flex: 2;` | Grows at factor `2` (shares available space proportionally). |
+| **`flex-basis`** | `flex: 100px;` | Sets initial main-axis size to `100px`. |
