@@ -438,3 +438,229 @@ Overrides the container's `align-items` for **one specific flex item** along the
 | **`flex-grow \| flex-basis`** | `flex: 2 100px;` | Grows at `2`, starts at `100px`. |
 | **`flex-grow` (unitless)** | `flex: 2;` | Grows at factor `2` (shares available space proportionally). |
 | **`flex-basis`** | `flex: 100px;` | Sets initial main-axis size to `100px`. |
+
+
+---
+
+# Module 12: CSS Part 6 (CSS Grid, Animations, Media Queries & `z-index`)
+
+## 1. CSS Grid
+Setting `display: grid;` on a parent container turns it into a **2D layout system** that controls **both rows and columns simultaneously** (its direct children become **grid items**).
+
+---
+
+## 2. Grid Model (Lines, Cells & Tracks)
+
+```text
+   Col Line 1      Col Line 2      Col Line 3      Col Line 4
+       |               |               |               |
+Row 1 -+---------------+---------------+---------------+-
+       |     Cell      |   <-- Column Track -->        |
+Row 2 -+---------------+---------------+---------------+-
+       |  Row Track    |               |               |
+Row 3 -+---------------+---------------+---------------+-
+```
+
+* **Grid Lines:** Horizontal and vertical dividing lines numbered starting from `1`.
+  * **i. Row Lines:** Horizontal lines separating rows (`1` to `rows + 1`).
+  * **ii. Column Lines:** Vertical lines separating columns (`1` to `cols + 1`).
+* **Grid Cell:** The smallest single unit formed by the intersection of one row and one column.
+* **Grid Track:** The space between two adjacent parallel lines (an entire row or an entire column).
+
+---
+
+## 3. Grid Template (`rows`, `columns`, `auto`, `repeat` & `fr`)
+Defines the number of grid lines and the size of each row/column track (creates a `rows × columns` grid):
+
+* **i. `grid-template-rows`:** Sets the height of each row.
+* **ii. `grid-template-columns`:** Sets the width of each column.
+
+```css
+.container {
+  display: grid;
+  /* Creates a 2 rows × 3 columns grid */
+  grid-template-rows: 100px 100px;
+  grid-template-columns: 150px 150px 150px;
+}
+
+/* Shorthand (grid-template: rows / columns) */
+.container {
+  grid-template: 100px 100px / 150px 150px 150px;
+}
+```
+
+* **Use of `auto`:** Automatically divides remaining space or sizes a track to fit its content (e.g., `grid-template-columns: auto auto auto;` creates 3 equal-width flexible columns).
+* **`repeat()` & `fr` (Fraction Unit):** Divides all available container space proportionally without hardcoding pixels.
+  * **Syntax:** `grid-template-rows / grid-template-columns: repeat(count, size);`
+  ```css
+  .container {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);    /* 4 equal rows */
+    grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+  }
+  ```
+
+---
+
+## 4. When to Use Flexbox vs. CSS Grid
+| Feature | Flexbox (`display: flex`) | CSS Grid (`display: grid`) |
+| :--- | :--- | :--- |
+| **Dimensions** | **1D** (either one row **or** one column at a time). | **2D** (rows **and** columns together). |
+| **Flow Approach** | Content-first (items push/pull based on their content size). | Layout-first (define the exact grid structure, then place items in slots). |
+| **Best Use Cases** | Navbars, button groups, centering a single element, flexible card rows. | Full page layouts (header/sidebar/main/footer), dashboards, photo galleries, 12-column grids. |
+
+---
+
+## 5. Grid Gaps
+Adds clean spacing strictly **between** tracks (never on the outer edges of the container):
+
+* **i. `row-gap: 10px;`** — Vertical space between rows.
+* **ii. `column-gap: 20px;`** — Horizontal space between columns.
+* **Shorthand:** `gap: 10px 20px;` *(row-gap | column-gap)* or `gap: 10px;` *(same for both)*.
+
+---
+
+## 6. `grid-column` & `grid-row` *(on Individual Grid Items)*
+Controls **which grid line numbers** an item starts at and ends at (how many tracks it reserves):
+
+```css
+.header {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  /* Shorthand: start-line / end-line */
+  grid-column: 1 / 4;       /* reserves columns 1, 2, 3 */
+  /* Or using span: */
+  grid-column: 1 / span 3;  /* starts at line 1 and spans 3 columns */
+}
+
+.sidebar {
+  grid-row-start: 2;
+  grid-row-end: 5;
+  /* Shorthand */
+  grid-row: 2 / 5;          /* or 2 / span 3 */
+}
+```
+
+---
+
+## 7. Grid Alignment (`justify`, `align` & `place`)
+| Scope | Horizontal Axis | Vertical Axis | Combined Shorthand (`align` \| `justify`) |
+| :--- | :--- | :--- | :--- |
+| **All items (on Container)** | `justify-items: center;` | `align-items: center;` | `place-items: center;` |
+| **One item (on Item)** | `justify-self: end;` | `align-self: start;` | `place-self: start end;` |
+
+*(Common values: `start`, `end`, `center`, `stretch`. Setting `place-items: center;` on a grid container centers every child both horizontally and vertically in one line.)*
+
+---
+
+## 8. CSS Animations (Properties)
+Lets an element smoothly transition across multiple custom stages defined in `@keyframes`:
+
+* **i. `animation-name`:** Name of the `@keyframes` rule to apply.
+* **ii. `animation-duration`:** Total time for one cycle (e.g., `2s`, `500ms`).
+* **iii. `animation-delay`:** Wait time before the animation starts (e.g., `0.5s`).
+* **iv. `animation-timing-function`:** Speed curve (`ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`).
+* **v. `animation-iteration-count`:** Number of repetitions (`1`, `3`, or `infinite`).
+* **vi. `animation-direction`:** Playback order (`normal`, `reverse`, `alternate`, `alternate-reverse`).
+
+---
+
+## 9. Animation Shorthand & Multi-Property Example
+
+### Shorthand Syntax
+```css
+/* name | duration | timing-function | delay | iteration-count | direction */
+animation: widthAnimate 3s ease-in 0s infinite alternate;
+```
+
+### Example: Animating `width` & `color` Together (Without Shorthand)
+```css
+.box {
+  height: 100px;
+  width: 100px;
+  background-color: pink;
+  color: black;
+
+  animation-name: widthAnimate;
+  animation-duration: 3s;
+  animation-timing-function: ease-in;
+  animation-delay: 0s;
+  animation-iteration-count: 3;
+  animation-direction: alternate;
+}
+
+@keyframes widthAnimate {
+  from {
+    width: 100px;
+    background-color: pink;
+    color: black;
+  }
+  to {
+    width: 400px;
+    background-color: blue;
+    color: white;
+  }
+}
+```
+
+---
+
+## 10. `%` Stages in Animations (`0% -> 50% -> 100%`)
+Use percentage keyframes instead of `from`/`to` whenever an animation needs **3 or more intermediate states**:
+
+```css
+@keyframes colorShift {
+  0% {
+    background-color: green;
+    width: 100px;
+  }
+  50% {
+    background-color: yellow;
+    width: 250px;
+  }
+  100% {
+    background-color: blue;
+    width: 400px;
+  }
+}
+```
+
+---
+
+## 11. Media Queries (Responsive Design)
+Applies specific CSS rules only when the user's screen matches certain conditions (width, height, or device orientation), so one website adapts cleanly across mobile, tablet, and desktop screens.
+
+* **Practical Developer Use:** Rearranging a multi-column desktop grid into a stacked single-column mobile layout, shrinking large headings on small phones, or collapsing a desktop navbar into a mobile menu.
+
+```css
+/* Applied when viewport width is 720px or smaller (Mobile/Tablet) */
+@media (max-width: 720px) {
+  body {
+    background-color: lightcoral;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}
+
+/* Applied for a specific width range */
+@media (min-width: 600px) and (max-width: 900px) {
+  .card { width: 50%; }
+}
+
+/* Orientation: landscape (width > height) or portrait (height > width) */
+@media (orientation: landscape) {
+  body {
+    background-color: lightgreen;
+  }
+}
+```
+
+---
+
+## 12. `z-index`
+Decides the **stacking order** (front-to-back layer priority) when two or more elements overlap on the screen.
+
+* **Crucial Rule:** `z-index` **does NOT work** on elements with `position: static` (the default). The element must have `position: relative`, `absolute`, `fixed`, or `sticky`.
+* **Positive `z-index` (e.g., `z-index: 1` or `10`):** Pulls the element **forward / toward you** (sits on top of lower-value elements).
+* **Negative `z-index` (e.g., `z-index: -1`):** Pushes the element **backward / away from you** (sits behind normal elements).
