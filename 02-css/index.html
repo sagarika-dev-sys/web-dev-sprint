@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Master Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body style="background-color: wheat;">
+  <div class="page-grid">
+
+    <!-- 1. HEADER -->
+    <header>
+      <h1 id="mainTopic">CSS Master Dashboard</h1>
+      <h3>Your CSS Learning Companion</h3>
+    </header>
+
+    <!-- 2. FLEX NAVBAR -->
+    <nav>
+      <div class="nav-a">logo</div>
+      <div class="nav-a">Home</div>
+      <div class="nav-a">About</div>
+      <div class="nav-a">Contact</div>
+    </nav>
+
+    <!-- 3. SIDEBAR (Selectors, Inline List, Pseudo-classes) -->
+    <aside class="sidebar">
+      <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>NodeJS</li>
+        <li>ReactJS</li>
+        <li>SQL</li>
+        <li>MongoDB</li>
+        <li>Java</li>
+        <li>C++</li>
+        <li>C</li>
+        <li>Python</li>
+      </ul>
+
+      <p class="practice-p">ABCD</p>
+      <p class="practice-p">EFGH</p>
+      <p class="practice-p">IJKL</p>
+
+      <div>
+        <h5>Did you like the practice set?</h5>
+        <input type="checkbox" id="yes" />
+        <label for="yes">Ready For JS?</label>
+        <br />
+        <button>Learn Next!</button>
+      </div>
+    </aside>
+
+    <!-- 4. MAIN CONTENT (Box Model, Profile Circles, Hover Card, 3x3 Flex Matrix) -->
+    <main>
+      <!-- A. Box Model Feature Box -->
+      <div class="quote-box">
+        Hardwork is the key. Hardwork is the key. Hardwork is
+        <span class="underline-word">INLINE</span> the key. Hardwork is the key.
+      </div>
+
+      <!-- B. 3 Inline-Block Circular Profile Avatars -->
+      <div class="circle-row">
+        <div class="circle-avatar">
+          <img src="C:\Users\hp\web-dev-sprint\02-css\p1.jpeg" alt="Profile 1" />
+        </div>
+        <div class="circle-avatar">
+          <img src="C:\Users\hp\web-dev-sprint\02-css\p2.jpeg" alt="Profile 2" />
+        </div>
+        <div class="circle-avatar">
+          <img src="C:\Users\hp\web-dev-sprint\02-css\p3.jpeg" alt="Profile 3" />
+        </div>
+      </div>
+
+      <!-- C. Interactive Profile Hover Card + Positioned Badge -->
+      <div class="profile-card">
+        <span class="badge">PRO</span>
+        <div class="card-banner">
+          <div class="card-overlay">Featured Developer</div>
+        </div>
+        <div class="card-body">
+          <h3>Profile Spotlight</h3>
+          <p>Hover to test smooth transform, transition, and box-shadow.</p>
+        </div>
+      </div>
+
+      <!-- D. 3x3 Alphabet Flex Matrix -->
+      <div class="flex-matrix">
+        <div class="matrix-box">A</div>
+        <div class="matrix-box">B</div>
+        <div class="matrix-box">C</div>
+        <div class="matrix-box">D</div>
+        <div class="matrix-box">E</div>
+        <div class="matrix-box">F</div>
+        <div class="matrix-box">G</div>
+        <div class="matrix-box">H</div>
+        <div class="matrix-box">I</div>
+      </div>
+    </main>
+
+    <!-- 5. ADS (Spinning CSS Loader) -->
+    <aside class="ads">
+      <div class="loader"></div>
+    </aside>
+
+    <!-- 6. FOOTER (Link + Cascade Test) -->
+    <footer>
+      <p class="footer-note">Built during the 14-Day Web Dev Sprint.</p>
+      <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank">MDN CSS Docs</a>
+    </footer>
+
+  </div>
+</body>
+</html>
