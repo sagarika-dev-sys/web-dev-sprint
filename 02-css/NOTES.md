@@ -664,3 +664,72 @@ Decides the **stacking order** (front-to-back layer priority) when two or more e
 * **Crucial Rule:** `z-index` **does NOT work** on elements with `position: static` (the default). The element must have `position: relative`, `absolute`, `fixed`, or `sticky`.
 * **Positive `z-index` (e.g., `z-index: 1` or `10`):** Pulls the element **forward / toward you** (sits on top of lower-value elements).
 * **Negative `z-index` (e.g., `z-index: -1`):** Pushes the element **backward / away from you** (sits behind normal elements).
+
+
+
+# Module 14: Bootstrap
+
+## 1. What is Bootstrap?
+* A **powerful, feature-packed frontend toolkit** used to build responsive, mobile-first websites quickly from prototype to production.
+* Works on top of **Flexbox** under the hood and ships with pre-built CSS classes, responsive layouts, and interactive UI components.
+* **Golden Rule:** Never memorize class names—treat Bootstrap as a **docs-first toolkit** and grab live snippets directly from `getbootstrap.com`.
+* **Setup (CDN):** Paste Bootstrap's CSS `<link>` inside `<head>` (*above* your custom `style.css` so your styles can override it) and the JS `<script>` bundle right before `</body>` (needed for interactive toggles like mobile navbars and dropdowns).
+
+---
+
+## 2. Layouts vs. Components
+* **Layouts** control the page's responsive skeleton, alignment, and spacing (e.g., `.container`, `.container-fluid`, 12-column Grid).
+* **Components** are pre-styled, reusable UI elements dropped *inside* those layouts (e.g., `.btn` buttons, `.navbar`, `.card`, forms).
+
+---
+
+## 3. Core Components & the 12-Column Grid System
+* **Buttons:** Combine the base `.btn` class with style/size variants (`btn-primary`, `btn-outline-success`, `btn-lg`, `btn-sm`).
+* **Navbar:** Use `.navbar` + `.navbar-expand-lg` to get a horizontal desktop bar that automatically collapses into a mobile hamburger toggle below the `lg` breakpoint.
+* **12-Column Grid System (Flexbox-powered):**
+  * Every `.row` splits available horizontal space into **12 equal tracks**.
+  * Assign widths using `.col` (auto-equal) or breakpoint classes (`col-sm-*`, `col-md-*`, `col-lg-*`, `col-xl-*`) so elements stack on phones and sit side-by-side on larger screens:
+  ```html
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6 col-xl-4 bg-success">Box 1</div>
+      <div class="col-md-6 col-xl-4 bg-warning">Box 2</div>
+      <div class="col-md-12 col-xl-4 bg-info">Box 3</div>
+    </div>
+  </div>
+  ```
+
+---
+
+## 4. Forms & Form Components
+Bootstrap styles default HTML form inputs cleanly with consistent padding, focus rings, and spacing (`mb-3`):
+
+* **Text / Email / Password Inputs:** Pair `.form-label` with `.form-control`.
+* **Dropdowns (`<select>`):** Apply `.form-select`.
+* **Checkboxes, Radios & Switches:** Wrap `.form-check-input` + `.form-check-label` inside `.form-check` (add `.form-switch` on the wrapper to turn a checkbox into a toggle switch).
+* **Form Grid Layout:** Place form inputs inside `.row` + `.col-md-6` to align fields side-by-side (like Email + Password on one row).
+
+```html
+<form class="container">
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label" for="email">Email</label>
+      <input type="email" class="form-control" id="email" placeholder="you@example.com" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="role">Role</label>
+      <select class="form-select" id="role">
+        <option selected>Student</option>
+        <option>Developer</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" id="agree" />
+    <label class="form-check-label" for="agree">Remember me</label>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+```
