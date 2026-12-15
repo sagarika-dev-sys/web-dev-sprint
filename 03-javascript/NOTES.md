@@ -655,3 +655,196 @@ const student = {
 4. **`student.getinfo2()` → `Window`:**
    * Step A: Inside `getinfo2`, `setTimeout` receives a **regular `function () {}`**.
    * Step B: After 3 seconds, `student` is no longer calling that inner function—the browser's **`window` object** (`window.setTimeout`) executes it. Because regular functions bind `this` to their caller, `this` becomes **`window`**.
+
+   ---
+
+# Module 23: JavaScript (Part 8) — Array Methods & ES6 Features
+
+## Quick Cheat Sheet (Higher-Order Array Methods)
+All of these take a **callback function** and automatically loop through the array without mutating the original:
+
+| Method | What it does | What it returns |
+| :--- | :--- | :--- |
+| **`forEach`** | Runs a task on every element (e.g., printing) | `undefined` |
+| **`map`** | Transforms every element | **New array** (exact same length) |
+| **`filter`** | Keeps elements that pass a condition (`true`) | **New array** (same or shorter length) |
+| **`every`** | Checks if **ALL** elements pass (like `&&`) | `true` or `false` |
+| **`some`** | Checks if **AT LEAST ONE** passes (like `\|\|`) | `true` or `false` |
+| **`reduce`** | Combines all elements into one result | **Single value** (number, string, object, etc.) |
+
+---
+
+## 1. `forEach`
+Runs a callback once for each element. Use it when you only want to *do* something (like logging), not build a new array.
+
+```js
+let students = [
+  { name: "Aman", marks: 95 },
+  { name: "Sagarika", marks: 94.4 }
+];
+
+students.forEach((student) => {
+  console.log(student.marks); // 95, 94.4
+});
+```
+
+---
+
+## 2. `map` & `filter`
+* **`map` (Transform):** Whatever your callback `return`s becomes the new element at that same index.
+* **`filter` (Select):** Your callback must return a boolean (`true` = keep, `false` = drop).
+
+```js
+let nums = [1, 2, 3, 4];
+
+// map: double every number (same length: 4 -> 4)
+let doubled = nums.map((el) => el * 2);         // [2, 4, 6, 8]
+
+// filter: keep only even numbers (shorter: 4 -> 2)
+let evens = nums.filter((el) => el % 2 === 0);  // [2, 4]
+```
+
+---
+
+## 3. `every` & `some`
+*(Note: The lecture title says "Sum", but the JS method is **`some()`**.)*
+
+```js
+// every -> Logical AND (every single element must be true)
+[2, 4, 6].every((el) => el % 2 === 0); // true
+[2, 4, 5].every((el) => el % 2 === 0); // false
+
+// some -> Logical OR (at least one element must be true)
+[1, 3, 4].some((el) => el % 2 === 0);  // true
+[1, 3, 5].some((el) => el % 2 === 0);  // false
+```
+
+---
+
+## 4. `reduce` & Finding Maximum in an Array
+Reduces an entire array down to **one single value** using two parameters:
+* **`acc` (accumulator):** Carries the running result from the previous step.
+* **`el` (current element):** The current item being visited.
+
+```js
+let nums = [1, 2, 3, 4];
+let total = nums.reduce((acc, el) => acc + el);
+console.log(total); // 10
+```
+**Dry Run:**
+1. `acc = 1, el = 2` → returns `3`
+2. `acc = 3, el = 3` → returns `6`
+3. `acc = 6, el = 4` → returns `10` *(final answer)*
+
+### Maximum in Array (Classic `reduce` Pattern)
+```js
+let arr = [1, 4, 2, 5, 6, 7, 2, 9, 2];
+
+let max = arr.reduce((maxVal, el) => {
+  if (el > maxVal) {
+    return el;
+  } else {
+    return maxVal;
+  }
+});
+console.log(max); // 9
+```
+*(Practice Q patterns from this module: check if all numbers are multiples of 10 with `arr.every(el => el % 10 === 0)`, and find the minimum by flipping `el < minVal` in `reduce`.)*
+
+---
+
+## 5. Default Parameters
+Assigns a fallback value to a parameter if no argument (or `undefined`) is passed.
+
+```js
+function sum(a, b = 2) {
+  return a + b;
+}
+
+sum(5, 3); // 8 (overrides default)
+sum(5);    // 7 (b defaults to 2)
+```
+> **Gotcha:** Always place default parameters **at the end**. Writing `function sum(a = 2, b)` and calling `sum(5)` assigns `a = 5` and `b = undefined` → returns `NaN`.
+
+---
+
+## 6. Spread (`...`) — Unpacking Values
+Expands an iterable (array, string, or object) into **individual elements**.
+
+```js
+// 1. Passing array elements as separate arguments
+let nums = [1, 5, 2, 9];
+console.log(Math.min(...nums)); // 1 (same as Math.min(1, 5, 2, 9))
+console.log(..."hello");        // h e l l o
+
+// 2. Spread with Array Literals (copying & merging without shared references)
+let copy = [...nums];               // Independent copy
+let chars = [..."hello"];           // ['h', 'e', 'l', 'l', 'o']
+let merged = [...[1, 3], ...[2, 4]]; // [1, 3, 2, 4]
+
+// 3. Spread with Object Literals (copying & adding/overriding properties)
+const data = { email: "a@b.com", pass: "123" };
+const dataCopy = { ...data, id: 101, country: "India" };
+
+// Bonus quirk: Spreading an array into an object uses indices as keys
+const objFromArr = { ...[10, 20, 30] }; // { 0: 10, 1: 20, 2: 30 }
+```
+
+---
+
+## 7. Rest (`...`) — Packing Values
+The **exact opposite** of Spread: uses the same `...` syntax inside a **function's parameter list** to collect any number of arguments into a **real array**.
+
+```js
+function sum(...args) {
+  return args.reduce((acc, el) => acc + el);
+}
+
+sum(1, 2, 3, 4); // 10
+
+// Mixing normal params with rest (rest MUST be last)
+function min(msg, ...args) {
+  console.log(msg);
+  return args.reduce((minVal, el) => (el < minVal ? el : minVal));
+}
+min("Smallest:", 10, 4, 22); // Smallest: \n 4
+```
+* **Why use `...args` instead of the built-in `arguments` keyword?** `arguments` is only an *array-like collection*—calling `arguments.reduce()` or `arguments.push()` throws an error, whereas `...args` is a true JS array.
+
+> **Spread vs. Rest shortcut:**
+> * **`...` in a function call / array / object** = **Spread** (breaks apart).
+> * **`...` in function parameters / destructuring** = **Rest** (gathers together).
+
+---
+
+## 8. Destructuring (Arrays & Objects)
+Unpacks values from arrays or properties from objects directly into separate variables in one clean line.
+
+### (i) Array Destructuring (Matches by **position**)
+```js
+let names = ["tony", "bruce", "peter", "steve", "abc"];
+
+let [winner, runnerUp, ...others] = names;
+console.log(winner);   // "tony"
+console.log(runnerUp); // "bruce"
+console.log(others);   // ["peter", "steve", "abc"]
+```
+
+### (ii) Object Destructuring (Matches by **key name**)
+```js
+const student = {
+  name: "Sagarika",
+  age: 20,
+  username: "sagarika_dev",
+  password: "secret"
+};
+
+// 1. Basic (variable names must match exact keys)
+let { name, age } = student;
+
+// 2. Renaming + Default Value (key: newVarName = fallback)
+let { username: user, city = "Raipur" } = student;
+
+console.log(user); // "sagarika_dev" (Note: 'username' is NOT created as a variable)
+console.log(city); // "Raipur" (used fallback since 'city' wasn't in student)
+```

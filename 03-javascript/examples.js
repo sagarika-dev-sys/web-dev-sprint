@@ -216,3 +216,157 @@
 //         },3000);
 //     }
 // };
+
+// ==========================================
+// 1. ARRAY METHODS — forEach
+// ==========================================
+const arr1 = [1, 2, 3];
+arr1.forEach((el) => {
+  console.log("forEach element:", el); // 1, 2, 3
+});
+
+const students = [
+  { name: "Aman", marks: 95 },
+  { name: "Sagarika", marks: 94.4 }
+];
+students.forEach((student) => {
+  console.log(`${student.name}: ${student.marks}`);
+});
+
+// ==========================================
+// 2. MAP & FILTER
+// ==========================================
+const nums = [1, 2, 3, 4, 5, 6];
+
+// map -> transforms EVERY element (same length)
+const doubled = nums.map((el) => el * 2);
+console.log("map (doubled):", doubled); // [2, 4, 6, 8, 10, 12]
+
+// filter -> keeps ONLY elements where condition is true
+const evens = nums.filter((el) => el % 2 === 0);
+console.log("filter (evens):", evens); // [2, 4, 6]
+
+// ==========================================
+// 3. EVERY & SOME
+// ==========================================
+// every -> true ONLY if ALL elements pass (like &&)
+const allEven = [2, 4, 6].every((el) => el % 2 === 0);
+console.log("every (all even?):", allEven); // true
+
+// some -> true if AT LEAST ONE element passes (like ||)
+const hasEven = [1, 3, 4].some((el) => el % 2 === 0);
+console.log("some (any even?):", hasEven); // true
+
+// ==========================================
+// 4. REDUCE METHOD
+// ==========================================
+const values = [1, 2, 3, 4];
+const sumTotal = values.reduce((acc, el) => {
+  // Step 1: acc=1, el=2 -> 3
+  // Step 2: acc=3, el=3 -> 6
+  // Step 3: acc=6, el=4 -> 10
+  return acc + el;
+});
+console.log("reduce (sum):", sumTotal); // 10
+
+// ==========================================
+// 5. MAXIMUM IN ARRAY (using reduce)
+// ==========================================
+const scores = [1, 4, 2, 5, 9, 7, 2];
+const maxScore = scores.reduce((max, el) => {
+  return el > max ? el : max;
+});
+console.log("reduce (max):", maxScore); // 9
+
+// ==========================================
+// 6. PRACTICE Qs (Multiples of 10 & Minimum)
+// ==========================================
+// Q1: Check if all numbers in an array are multiples of 10
+const tens = [10, 20, 30, 40];
+const allMultOf10 = tens.every((el) => el % 10 === 0);
+console.log("All multiples of 10?:", allMultOf10); // true
+
+// Q2: Find the minimum number in an array
+const minScore = scores.reduce((min, el) => (el < min ? el : min));
+console.log("reduce (min):", minScore); // 1
+
+// ==========================================
+// 7. DEFAULT PARAMETERS
+// ==========================================
+function add(a, b = 2) {
+  return a + b;
+}
+console.log("add(5, 3):", add(5, 3)); // 8 (b = 3)
+console.log("add(5):", add(5));       // 7 (b defaults to 2)
+
+// ==========================================
+// 8. SPREAD (Function Calls & Strings)
+// ==========================================
+const spreadNums = [12, 4, 89, 2, 35];
+console.log("Math.min with spread:", Math.min(...spreadNums)); // 2
+console.log("Spread string:", ..."JS");                        // J S
+
+// ==========================================
+// 9. SPREAD (Array Literals)
+// ==========================================
+const oddNums = [1, 3, 5];
+const evenNums = [2, 4, 6];
+
+const allNums = [...oddNums, ...evenNums]; // Merges into a new independent array
+const chars = [..."hello"];                // Splits string into char array
+console.log("Merged arrays:", allNums);    // [1, 3, 5, 2, 4, 6]
+console.log("Chars array:", chars);        // ['h', 'e', 'l', 'l', 'o']
+
+// ==========================================
+// 10. SPREAD (Object Literals)
+// ==========================================
+const userData = { email: "sagarika@example.com", role: "student" };
+const userCopy = { ...userData, id: 101, country: "India" };
+console.log("Copied + extended object:", userCopy);
+
+// Spreading an array into an object uses indices as keys
+const arrToObj = { ...[10, 20, 30] };
+console.log("Array to Object:", arrToObj); // { '0': 10, '1': 20, '2': 30 }
+
+// ==========================================
+// 11. REST (Packing Arguments into an Array)
+// ==========================================
+function sumAll(...args) {
+  return args.reduce((acc, el) => acc + el);
+}
+console.log("Rest sumAll:", sumAll(10, 20, 30, 40)); // 100
+
+// Mixing regular parameter + rest (rest MUST be last)
+function minWithMsg(msg, ...args) {
+  const smallest = args.reduce((min, el) => (el < min ? el : min));
+  console.log(msg, smallest);
+}
+minWithMsg("Smallest value is:", 45, 12, 78, 5); // Smallest value is: 5
+
+// ==========================================
+// 12. DESTRUCTURING (Arrays — by Position)
+// ==========================================
+const runners = ["tony", "bruce", "peter", "steve", "natasha"];
+const [winner, runnerUp, ...others] = runners;
+
+console.log("Winner:", winner);     // "tony"
+console.log("Runner-up:", runnerUp); // "bruce"
+console.log("Others:", others);     // ["peter", "steve", "natasha"]
+
+// ==========================================
+// 13. DESTRUCTURING (Objects — by Key Name)
+// ==========================================
+const profile = {
+  name: "Sagarika",
+  age: 20,
+  username: "sagarika_dev",
+  password: "secret"
+};
+
+// Basic destructuring (matches exact key names)
+const { name, age } = profile;
+console.log("Basic obj destructure:", name, age); // "Sagarika" 20
+
+// Renaming (username -> user) + Default fallback (city)
+const { username: user, city = "Raipur" } = profile;
+console.log("Renamed + default:", user, city); // "sagarika_dev" "Raipur"
