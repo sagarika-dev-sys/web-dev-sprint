@@ -135,3 +135,84 @@
 // }
 
 
+// // 1. Creating an object literal
+// const post = {
+//   username: "@sagarika",
+//   content: "Revising JS fundamentals",
+//   likes: 150,
+//   tags: ["#js", "#webdev"],
+//   1: "numeric key"
+// };
+
+// // 2. Accessing values (Dot vs Bracket notation & key conversion)
+// console.log(post.likes);       // 150
+// console.log(post["username"]); // "@sagarika"
+// console.log(post[1]);          // "numeric key" (JS converts key 1 -> "1"; post.1 fails)
+
+// let prop = "content";
+// console.log(post[prop]);       // "Revising JS fundamentals" (variable lookup needs [])
+// console.log(post.prop);        // undefined (looks literally for a key named "prop")
+
+// // 3. Add, Update & Delete properties
+// post.likes = 200;              // Update
+// post.reposts = 12;             // Add new key
+// delete post.tags;              // Delete key
+
+// // 4. Nested objects (Object of Objects)
+// const classInfo = {
+//   aman: { grade: "A+", city: "Delhi" },
+//   shradha: { grade: "A", city: "Pune" }
+// };
+// console.log(classInfo.shradha.city); // "Pune"
+
+// // 5. Array of Objects (standard JSON/API shape)
+// const students = [
+//   { name: "Aman", marks: 94 },
+//   { name: "Shradha", marks: 96 }
+// ];
+// console.log(students[1].name);       // "Shradha"
+
+// // 6. Math object & Random integer formulas
+// console.log(Math.abs(-12));          // 12
+// console.log(Math.pow(2, 4));         // 16
+// console.log(Math.floor(5.9));        // 5 (rounds down)
+// console.log(Math.ceil(5.1));         // 6 (rounds up)
+
+// // Random integer from 1 to 10
+// let rand1to10 = Math.floor(Math.random() * 10) + 1;
+// console.log("1-10:", rand1to10);
+
+// // Random integer from min to max (e.g., 21 to 25)
+// let min = 21, max = 25;
+// let randRange = Math.floor(Math.random() * (max - min + 1)) + min;
+// console.log("21-25:", randRange);
+
+
+// // function with argumets
+// function tableOfNum(num){
+//   for(let i=1;i<=10;i++){
+//     console.log(num*i);
+//   }
+// }
+// tableOfNum(5);
+
+// // this with arrow function and normal function
+// const student ={
+//     name :"sagarika",
+//     mark: 90,
+//     prop: this,
+//     getName: function (){
+//         console.log(this); //student object
+//         return this.name;
+//     },
+//     getinfo1: function () {
+//         setTimeout(()=> {
+//             console.log(this); //student object
+//         },3000);
+//     },
+//     getinfo2: function (){
+//         setTimeout(function (){
+//             console.log(this); //window object
+//         },3000);
+//     }
+// };

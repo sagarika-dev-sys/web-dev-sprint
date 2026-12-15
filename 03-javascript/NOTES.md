@@ -273,3 +273,385 @@ while (true) {
     guess = prompt("Hint: Your guess was too LARGE. Try a smaller number:");
   }
 }
+
+---
+
+# Module 21: JavaScript (Part 6) — Functions & Scope
+
+## 1. Functions in JS
+Reusable blocks of code designed to perform a specific task (built-in examples: `console.log("")`, `arr.push()`).
+
+* **Function Definition** (telling JS what the function does):
+  ```js
+  function func_name() {
+    // do something
+  }
+
+  function hello() {
+    console.log("Hello!");
+  }
+  ```
+* **Function Calling / Invocation** (actually running it):
+  ```js
+  hello(); // Output: Hello!
+  ```
+
+---
+
+## 2. Functions with Arguments
+**Parameters** are the placeholder variables listed in the definition; **arguments** are the actual values passed in during the call (order matters).
+
+```js
+function printInfo(name, age, grade) {
+  console.log(`${name} is ${age} years old with grade ${grade}.`);
+}
+
+printInfo("Sagarika", 20, 8.55);
+// Output: Sagarika is 20 years old with grade 8.55.
+```
+
+---
+
+## 3. `return` Keyword
+Sends a computed value back to where the function was called and **immediately stops** function execution (any line written after `return` never runs).
+
+```js
+function sum(a, b) {
+  return a + b;
+}
+
+// Nested function call: inner sum(1, 2) returns 3 -> sum(3, 3) returns 6
+console.log(sum(sum(1, 2), 3)); // Output: 6
+```
+
+---
+
+## 4. Scope
+Determines where variables are accessible in your code. A variable declared inside a function **cannot** be accessed outside it.
+
+1. **Global Scope:** Declared outside all functions/blocks; accessible everywhere.
+2. **Function Scope:** Declared inside a function; accessible only inside that function. If a local and global variable share the **same name**, the function prioritizes its own local variable.
+   ```js
+   let sum = 54; // Global scope
+
+   function calSum(a, b) {
+     let sum = a + b; // Function scope (separate from global sum)
+     console.log(sum); // 3
+   }
+
+   calSum(1, 2);
+   console.log(sum);   // 54 (global variable untouched)
+   ```
+3. **Block Scope:** Variables declared with `let` or `const` inside `{ }` (like `if`, `for`, or standalone blocks) cannot be accessed outside `{ }`. *(Note: `var` ignores block scope.)*
+   ```js
+   {
+     let a = 10;
+   }
+   console.log(a); // ReferenceError: a is not defined
+   ```
+4. **Lexical Scope (Nested Functions):** An inner function can access variables declared in its outer parent function, **even if declared after the inner function is defined** (hoisting/lexical lookup). The reverse is **not** allowed (outer cannot access inner's variables).
+   ```js
+   function outerFunc() {
+     let x = 5;
+     let y = 6;
+     function innerFunc() {
+       console.log(x); // 5 (accessible via lexical scope)
+     }
+     innerFunc();
+   }
+   ```
+
+### IMP Practice Question (Scope & Lexical Scope)
+```js
+let greet = "hello"; // Global scope
+
+function changeGreet() {
+  let greet = "namaste"; // Function scope
+  console.log(greet);
+
+  function innerGreet() {
+    console.log(greet); // Lexical scope -> reads parent's "namaste"
+  }
+  // innerGreet(); <-- Notice this is NOT called in the original snippet!
+}
+
+console.log(greet);
+changeGreet();
+```
+* **Output as written:**
+  1. `"hello"` (from global `console.log(greet)`)
+  2. `"namaste"` (from inside `changeGreet()`)
+  * **Trap:** `innerGreet` is only *defined*, never *called*, so it prints nothing.
+* **Output if `innerGreet()` IS called inside `changeGreet()`:**
+  * Prints `"hello"`, `"namaste"`, `"namaste"`.
+  * **Key Rule:** Lexical scope always resolves to the **nearest enclosing function variable** (`"namaste"`) rather than jumping out to the global variable (`"hello"`).
+
+---
+
+## 5. Function Expressions
+Storing a (usually nameless/anonymous) function inside a variable. Because it behaves like a normal variable value, it can be reassigned or modified (if declared with `let`).
+
+```js
+let hello = function () {
+  console.log("Hello");
+};
+hello(); // "Hello"
+
+// Reassigning / modifying the function stored in the variable
+hello = function () {
+  console.log("Namaste");
+};
+hello(); // "Namaste"
+```
+
+---
+
+## 6. Higher-Order Functions (HOF)
+A function that does **one or both** of the following:
+
+### (i) Takes one or more functions as arguments
+```js
+function multiGreet(func, count) {
+  for (let i = 1; i <= count; i++) {
+    func();
+  }
+}
+
+let greet = function () {
+  console.log("Hello");
+};
+
+multiGreet(greet, 2); // Prints "Hello" twice
+```
+> **Important Rule:** Pass the **function definition/reference** (`greet`), **NOT** `greet()`. Writing `multiGreet(greet(), 2)` executes `greet()` immediately and passes its return value (`undefined`) into `multiGreet`, causing a `TypeError`.
+
+### (ii) Returns a function (Factory Pattern)
+```js
+function oddOrEvenFactory(request) {
+  if (request === "odd") {
+    return function (n) {
+      console.log(n % 2 !== 0);
+    };
+  } else if (request === "even") {
+    return function (n) {
+      console.log(n % 2 === 0);
+    };
+  } else {
+    console.log("Wrong request");
+  }
+}
+
+let testOdd = oddOrEvenFactory("odd");
+testOdd(5); // true
+testOdd(4); // false
+```
+
+---
+
+## 7. Methods
+Functions defined as properties inside an object—representing **actions that can be performed on that object** (just like `Math.random()` or `arr.push()`).
+
+```js
+const calculator = {
+  num: 55,
+  add: function (a, b) {
+    return a + b;
+  },
+  sub: function (a, b) {
+    return a - b;
+  },
+  mul: function (a, b) {
+    return a * b;
+  },
+  div: function (a, b) {
+    return a / b;
+  }
+};
+
+calculator.add(10, 5); // 15
+calculator.div(20, 4); // 5
+```
+
+*(ES6 Shorthand — works identically without writing `: function`:)*
+```js
+const calculatorShort = {
+  add(a, b) { return a + b; },
+  sub(a, b) { return a - b; }
+};
+```
+
+### Why `:` instead of `=` inside Objects? (Property vs. Variable)
+* **`=` (Assignment Operator):** Used for standalone **variables** (`let add = function(a, b) { ... };`), where each statement ends with `;`.
+* **`:` (Key–Value Separator):** Inside an **object literal `{ }`**, you are not creating standalone variables—you are mapping **property keys to values** (`key: value`), separated by commas `,`. Using `=` inside `{ }` throws a `SyntaxError`.
+
+---
+
+# Module 22: JavaScript (Part 7) — `this`, `try/catch`, Arrow Functions & Timers
+
+## 1. `this` Keyword in JS
+Refers to the **object that is currently executing** a piece of code. Inside an object's method, `this` lets the method access other properties of that same object.
+
+```js
+const student = {
+  name: "Sagarika",
+  eng: 95,
+  math: 93,
+  phy: 97,
+  getAvg() {
+    let avg = (this.eng + this.math + this.phy) / 3;
+    console.log(`${this.name} got avg marks = ${avg}`);
+  }
+};
+
+student.getAvg(); // Output: Sagarika got avg marks = 95
+```
+
+* **Why backticks `` ` `` and `${ }` are used (Template Literals):**
+  * Wrapping a string in **backticks** (`` `...` ``, the key above `Tab`)—*not* single quotes `'...'`—activates a template literal.
+  * **`${ }`** (dollar sign + **curly braces**, not parentheses) evaluates any JS variable or expression inside the string and inserts its value directly (cleaner than writing `this.name + " got avg marks = " + avg`).
+
+---
+
+## 2. Default `window` Object (Global `this`)
+When `this` is used outside any object (or inside a standalone function in the browser console), it defaults to the browser's top-level **`window` object**.
+
+* Every built-in browser function like `alert()`, `prompt()`, and `console.log()` is actually a method on `window`:
+```js
+function getThis() {
+  console.log(this); // Logs: Window { ... }
+}
+getThis();
+
+// These two lines do the exact same thing:
+alert("Hello!");
+window.alert("Hello!");
+```
+
+---
+
+## 3. `try` & `catch` (Error Handling)
+Prevents a runtime error from crashing the rest of your script:
+* **`try`** wraps risky code that might throw an error.
+* **`catch (err)`** runs *only* if an error occurs inside `try`, letting your program recover and continue.
+
+```js
+console.log("Start");
+
+try {
+  console.log(a); // 'a' is never declared -> throws ReferenceError
+} catch (err) {
+  console.log("Caught an error: variable 'a' is not defined.");
+  console.log(err.message); // "a is not defined"
+}
+
+console.log("Program still continues cleanly!");
+```
+
+---
+
+## 4. Arrow Functions & Implicit Return
+
+### (i) Arrow Function Syntax
+A shorter, cleaner way to write function expressions:
+```js
+const func = (arg1, arg2) => {
+  // function body
+};
+
+const sum = (a, b) => {
+  console.log(a + b);
+};
+```
+*(Tip: If there is only **one** parameter, parentheses are optional: `n => { ... }`. If there are **zero** parameters, empty `()` is required.)*
+
+### (ii) Implicit Return
+When an arrow function only evaluates and returns a **single expression**, drop the `{ }` curly braces and the `return` keyword (optionally wrap the expression in `( )`):
+
+```js
+const cube = (n) => n * n * n;   // or: const cube = (n) => n ** 3;
+const mul = (a, b) => (a * b);
+
+console.log(cube(3)); // 27
+console.log(mul(4, 5)); // 20
+```
+*(Note: Use `n ** 3` or `n * n * n` for cube—writing `n ** n ** n` computes $n^{(n^n)}$, which explodes fast!)*
+
+---
+
+## 5. `setTimeout(func, timeout)`
+Schedules a callback function to run **once** after a specified delay in **milliseconds** (`1000 ms = 1 second`).
+
+```js
+console.log("Hi there!");
+
+setTimeout(() => {
+  console.log("Apna College"); // Runs LAST (after 4 seconds)
+}, 4000);
+
+console.log("Welcome to");
+```
+* **Output Order:**
+  1. `Hi there!`
+  2. `Welcome to`
+  3. *(4-second pause)* → `Apna College`
+* **Why:** JS does **not** freeze and wait at `setTimeout`. It hands the timer to the browser, immediately runs the remaining lines below it, and only executes the callback once the timer expires.
+
+---
+
+## 6. `setInterval(func, interval)` & `clearInterval(id)`
+Runs a callback **repeatedly** every `interval` milliseconds forever until stopped. Each call returns a unique numeric **ID** used to stop that specific timer with `clearInterval(id)`.
+
+```js
+let id1 = setInterval(() => {
+  console.log("Timer 1 (every 2s)");
+}, 2000);
+
+let id2 = setInterval(() => {
+  console.log("Timer 2 (every 3s)");
+}, 3000);
+
+console.log("IDs:", id1, id2);
+```
+* **To stop in the browser console:** Type `clearInterval(id1)` to stop only Timer 1 while Timer 2 keeps running, then `clearInterval(id2)` to stop Timer 2.
+
+---
+
+## 7. `this` with Regular Functions vs. Arrow Functions (IMP)
+This is the #1 rule that explains everything below:
+* **Regular `function ()`:** `this` is determined at **call time** — it equals **whoever calls the function** (the object before the dot).
+* **Arrow `() =>`:** Has **no `this` of its own** — it inherits **lexical `this`** from its **parent's scope** (where it was written).
+
+```js
+const student = {
+  name: "sagarika",
+  mark: 90,
+  prop: this, // 1. Window object (global scope)
+
+  getName: function () {
+    console.log(this); // 2. student object
+    return this.name;
+  },
+
+  getinfo1: function () {
+    setTimeout(() => {
+      console.log(this); // 3. student object
+    }, 3000);
+  },
+
+  getinfo2: function () {
+    setTimeout(function () {
+      console.log(this); // 4. Window object
+    }, 3000);
+  }
+};
+```
+
+### Line-by-Line Breakdown (Why Each Output Happens)
+1. **`prop: this` → `Window`:** An object literal `{ }` does **not** create its own scope; `student` is defined in the global scope, so `this` here is `window`.
+2. **`student.getName()` → `student`:** Regular function called via `student.getName()`. Caller = `student` → `this` is `student`.
+3. **`student.getinfo1()` → `student`:**
+   * Step A: You call `student.getinfo1()`, so inside `getinfo1`, `this` is **`student`**.
+   * Step B: The `setTimeout` callback is an **arrow function** `() => {}`. Arrow functions ignore who calls them and just copy `this` from their enclosing parent (`getinfo1`), which is **`student`**.
+4. **`student.getinfo2()` → `Window`:**
+   * Step A: Inside `getinfo2`, `setTimeout` receives a **regular `function () {}`**.
+   * Step B: After 3 seconds, `student` is no longer calling that inner function—the browser's **`window` object** (`window.setTimeout`) executes it. Because regular functions bind `this` to their caller, `this` becomes **`window`**.
