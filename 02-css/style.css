@@ -89,7 +89,12 @@ div button:hover{
     background-color: grey;
 
 }
-
+.green {
+  color: aquamarine;
+}
+.unerline {
+  text-decoration: underline black wavy;
+}
 .ads {
   display: grid;
   place-items: center;

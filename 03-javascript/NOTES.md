@@ -848,3 +848,250 @@ let { username: user, city = "Raipur" } = student;
 console.log(user); // "sagarika_dev" (Note: 'username' is NOT created as a variable)
 console.log(city); // "Raipur" (used fallback since 'city' wasn't in student)
 ```
+
+---
+
+# Module 24: JavaScript (Part 9) — DOM (Document Object Model)
+
+## 1. What is the DOM?
+* **DOM (Document Object Model)** represents an HTML webpage as a **logical tree of nodes**, where **every HTML element becomes a JavaScript Object** (`HTML element -> JS Object`).
+* Because every tag is exposed as a JS object with properties and methods, JavaScript can dynamically read, change, add, or delete webpage content and styles.
+
+### HTML-to-DOM Tree Representation
+```html
+<body>
+  <div>
+    <h1>Todo</h1>
+  </div>
+  <ul>
+    <li>Eat</li>
+    <li>Code</li>
+    <li>Sleep</li>
+  </ul>
+</body>
+```
+
+```text
+          (document)  <-- root node
+              |
+            (body)    <-- node
+           /      \
+        (div)     (ul) <-- nodes
+          |      /  |  \
+        (h1)  (li)(li)(li)
+       "Todo" "Eat""Code""Sleep"
+```
+
+### Steps to Temporarily Change `innerText` via Browser Console
+1. Open your webpage in Chrome and press **`Ctrl + Shift + J`** to open the Console.
+2. Run **`console.dir(document)`** to inspect the `document` as an expandable JS object (not HTML markup).
+3. Expand **`all`** (or run `console.dir(document.all)`) to find the index of your target element (e.g., an `<h1>` at index `8`).
+4. Modify its property directly in the console:
+   ```js
+   document.all[8].innerText = "Peter Parker";
+   ```
+5. The page updates immediately—but the change is **temporary** (stored only in browser memory). Refreshing the page reloads the original `.html` file.
+
+---
+
+## 2. Selecting Elements by ID (`getElementById`)
+Returns the **single element object** matching the ID, or **`null`** if no element has that ID.
+
+```js
+// Console / JS syntax (no '#' needed)
+let mainImg = document.getElementById("mainImg");
+console.dir(mainImg);          // Inspect all object properties (src, tagName, id, etc.)
+mainImg.src = "assets/new.jpg"; // Change image directly
+```
+
+---
+
+## 3. Selecting by Class Name (`getElementsByClassName`)
+*(Note the plural **`Elements`**.)* Returns an **`HTMLCollection`** (an array-like list of matching elements).
+* **Key difference from `getElementById`:** If the class does not exist, it **never returns `null`**—it returns an **empty `HTMLCollection []`**.
+
+```js
+// Example: Changing all gallery images to a single common image URL
+let smallImages = document.getElementsByClassName("oldImg");
+
+for (let i = 0; i < smallImages.length; i++) {
+  smallImages[i].src = "assets/spiderman_img.png";
+  console.log(`Image ${i} updated`);
+}
+```
+
+---
+
+## 4. Selecting by Tag Name (`getElementsByTagName`)
+Returns an **`HTMLCollection`** of all elements matching that HTML tag (or an empty `HTMLCollection []` if none exist).
+
+```js
+let paragraphs = document.getElementsByTagName("p");
+paragraphs[0].innerText = "Updated first paragraph";
+```
+
+---
+
+## 5. Query Selectors (Most Used in Modern JS)
+Accepts **any valid CSS selector** string (`tag`, `#id`, `.class`, `div a`, etc.):
+
+```js
+// 1. Selects the 1st matching <p> element (tag selector)
+document.querySelector("p");
+
+// 2. Selects the 1st element with id="myId"
+document.querySelector("#myId");
+
+// 3. Selects the 1st element with class="myClassName"
+document.querySelector(".myClassName");
+
+// 4. Selects ALL <p> elements -> returns a NodeList (supports .forEach())
+document.querySelectorAll("p");
+```
+
+---
+
+## 6. Setting Content in Objects (`innerText` vs `textContent` vs `innerHTML`)
+
+| Property | What it reads / displays | Renders HTML tags? |
+| :--- | :--- | :---: |
+| **`innerText`** | Only the **visible text** shown on screen (ignores elements hidden with `display: none`). | No (plain text) |
+| **`textContent`** | **All raw text** inside the node, including hidden elements and exact source-file line breaks/spacing. | No (plain text) |
+| **`innerHTML`** | The **full HTML markup** inside the element (including nested `<b>`, `<i>`, `<u>`, `<a>` tags). | **Yes** |
+
+```js
+let heading = document.querySelector("h1");
+heading.innerText = "Spider Man";                 // Plain visible text
+heading.innerHTML = "<u>Spider Man</u>";          // Renders underlined heading
+heading.innerHTML = `<i>${heading.innerText}</i>`; // Wrap existing text in <i>
+```
+
+---
+
+## 7. Manipulating Attributes (`getAttribute` & `setAttribute`)
+*(Note: **singular** `Attribute`, not `Attributes`.)* Used to read or overwrite HTML attributes like `id`, `class`, `src`, `href`, `placeholder`.
+
+```js
+let img = document.querySelector("img");
+
+img.getAttribute("id");              // Reads current id (e.g., "mainImg")
+img.setAttribute("id", "spiderImg"); // Overwrites id to "spiderImg"
+img.setAttribute("src", "assets/creation_3.jpeg");
+```
+> **Gotcha:** `setAttribute("class", "newClass")` wipes out all previously applied classes on that element—use `classList` instead when managing CSS classes.
+
+---
+
+## 8. Manipulating Style (`style` & `classList`)
+* **Inline Styles (`obj.style`):** Uses **camelCase** for multi-word CSS properties (`backgroundColor`, `fontSize`). Only reads/writes *inline* styles, not external CSS file rules.
+  ```js
+  heading.style.color = "purple";
+  heading.style.backgroundColor = "yellow";
+  ```
+* **`classList` (Preferred Way):** Cleanly toggles pre-defined CSS classes without wiping existing ones:
+  ```js
+  let box = document.querySelector(".box");
+
+  box.classList.add("green");      // Adds class "green"
+  box.classList.remove("green");   // Removes class "green"
+  box.classList.contains("green"); // Returns true or false
+  box.classList.toggle("green");   // Adds if absent, removes if present (returns boolean)
+  ```
+
+---
+
+## 9. Navigation on Page (DOM Traversal)
+Move between related nodes without re-querying the entire document:
+
+```js
+let ul = document.querySelector("ul");
+
+ul.parentElement;           // Direct parent node (e.g., <body> or <div class="box">)
+ul.children;                // HTMLCollection of all direct child elements (<li>s)
+ul.childElementCount;       // Number of direct child elements (e.g., 3)
+
+let midLi = ul.children[1];
+midLi.previousElementSibling; // Previous sibling element (1st <li>)
+midLi.nextElementSibling;     // Next sibling element (3rd <li>)
+```
+
+---
+
+## 10. Adding Elements on Page (Elaborative Reference)
+
+### Step 0: Always Create the Element First
+Creating an element only stores it in JS memory—it will **not** appear on the webpage until you attach it to the DOM using one of the 4 methods below:
+
+```js
+let newP = document.createElement("p");
+newP.innerText = "Hi, I am a new paragraph!";
+
+let btn = document.createElement("button");
+btn.innerText = "Click Me";
+
+let box = document.querySelector(".box");
+```
+
+### (i) `parent.appendChild(element)`
+* Inserts a **single DOM node/element** as the **last child** inside `parent`.
+* **Limitation:** Accepts **only a Node object** (passing a plain string like `box.appendChild("hello")` throws a `TypeError`).
+```js
+box.appendChild(newP); // Adds <p> at the end inside .box
+```
+
+### (ii) `parent.append(elementOrString, ...)`
+* Modern, more flexible version of `appendChild`. Inserts at the **end** inside `parent`.
+* **Key Upgrade:** Accepts **DOM elements, plain text strings, or multiple items at once**.
+```js
+newP.append(" — extra text added!"); // Appends plain text directly into <p>
+box.append(newP, btn);               // Appends both elements at the end of .box
+```
+
+### (iii) `parent.prepend(elementOrString, ...)`
+* Same flexible syntax as `append()`, except it inserts at the **very beginning (first child)** inside `parent`.
+```js
+box.prepend(newP); // Adds <p> as the FIRST element inside .box
+```
+
+### (iv) `target.insertAdjacentElement(where, element)`
+* Gives exact surgical control over **where** to insert `element` relative to an existing `target` element.
+* **`where` accepts 4 exact string positions:**
+  1. `"beforebegin"` — **Outside**, right *before* the target's opening tag.
+  2. `"afterbegin"` — **Inside**, right *after* the target's opening tag (becomes first child).
+  3. `"beforeend"` — **Inside**, right *before* the target's closing tag (becomes last child).
+  4. `"afterend"` — **Outside**, right *after* the target's closing tag.
+
+```html
+<!-- "beforebegin" -->
+<p id="target">
+  <!-- "afterbegin" -->
+  Existing paragraph text
+  <!-- "beforeend" -->
+</p>
+<!-- "afterend" -->
+```
+
+```js
+let p = document.querySelector("p");
+
+p.insertAdjacentElement("beforebegin", btn); // Places button right BEFORE <p>
+p.insertAdjacentElement("afterbegin", btn);  // Places button at the START inside <p>
+```
+*(Note: If you re-insert the **same** `btn` element object a second time, JS **moves** it from its previous spot rather than cloning it.)*
+
+---
+
+## 11. Removing Elements from Page
+
+### (i) `parent.removeChild(element)` (Older Way)
+Requires selecting **both** the parent and the child you want to delete:
+```js
+let body = document.querySelector("body");
+body.removeChild(btn);
+```
+
+### (ii) `element.remove()` (Modern Way — Preferred)
+Deletes the element directly without needing a reference to its parent:
+```js
+btn.remove();
+```
