@@ -10,8 +10,8 @@ let btns = ["red","yellow","green","purple"];
 let score =0 ;
 let maxScore = 0;
 
-
-document.addEventListener("keypress" ,function (){
+let button = document.querySelector("button");
+button.addEventListener("click" ,function (){
     if(started == false){
     console.log("game has been started");
     started=true; 
@@ -54,7 +54,7 @@ function checkAns(idx){
        setTimeout(levelup, 250);
     }
     }else{
-      h2.innerHTML = `Game Over! Your score: <b>${score}</b>.<br>Press any key to restart.`;
+      h2.innerHTML = `Game Over! Your score: <b>${score}</b>.<br>Press start to restart.`;
       document.body.classList.add("gameover");
       setTimeout(function (){
         document.body.classList.remove("gameover");
