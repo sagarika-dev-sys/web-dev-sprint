@@ -1095,3 +1095,23 @@ Deletes the element directly without needing a reference to its parent:
 ```js
 btn.remove();
 ```
+
+## 3. Mini-Project: Simon Says Game
+Core files: `simon.html`, `simon.css`, `simon.js`
+
+### Game State & Flow
+1. **State:** `gameSeq` (computer sequence), `userSeq` (player clicks for current level), `started` (lock flag so keypress doesn't restart mid-game), `level`, `score`, `maxScore`.
+2. **Start:** `keypress` listener triggers `levelup()` only when `started === false`.
+3. **Level Loop:** Clear `userSeq = []`, increment `level`, pick a random color from `btns`, push to `gameSeq`, and flash that button with a temporary CSS class + `setTimeout`.
+4. **Validation:** Each button click flashes, pushes its `id` to `userSeq`, and calls `checkAns(userSeq.length - 1)`.
+   * Match + lengths equal → add `level` to `score`, update `maxScore` + `<h3>`, then schedule `levelup()` after a short delay.
+   * Mismatch → show Game Over in `<h2>`, briefly flash `.gameover` on `body`, and call `reset()` (keeping `maxScore` intact).
+
+### Key Bugs Hit & Lessons Learned
+* **`Math.random` vs. `Math.random()`:** Missing `()` multiplies the function itself by a number → `NaN` → `btns[NaN]` is `undefined` → `querySelector(".undefined")` is `null` → `classList` throws a `TypeError`. Also multiply by `4` (or `btns.length`), not `3`, so index `3` (`"purple"`) can be picked.
+* **`querySelector` vs. `querySelectorAll`:** Selecting `.btn` with `querySelector` returns one element, so `for...of` crashes (`not iterable`).
+* **Case sensitivity (`userseq` vs. `userSeq`):** Non-strict JS silently created a separate global `userseq` variable instead of resetting/checking `userSeq`, preventing `levelup()` from firing.
+* **Array comparison:** `gameSeq === userSeq` compares memory references (always `false` for separate arrays), so compare index-by-index inside `checkAns(idx)`.
+* **Checking the right index:** Pass `userSeq.length - 1`, not `level - 1`, so early clicks on Level 2+ compare against the matching position instead of `undefined`.
+* **Loop scope & `this`:** Use `for (let btn of allbtns)` so `btn` doesn't leak globally, and read the clicked button via `this` inside `btnpress()` (plus guard clicks before game start with `if (!started) return;`).
+* **Live high score:** Update `highestScore.innerText` right after `maxScore = Math.max(score, maxScore)` instead of waiting for `levelup()`'s `setTimeout`.
