@@ -1114,4 +1114,71 @@ Core files: `simon.html`, `simon.css`, `simon.js`
 * **Array comparison:** `gameSeq === userSeq` compares memory references (always `false` for separate arrays), so compare index-by-index inside `checkAns(idx)`.
 * **Checking the right index:** Pass `userSeq.length - 1`, not `level - 1`, so early clicks on Level 2+ compare against the matching position instead of `undefined`.
 * **Loop scope & `this`:** Use `for (let btn of allbtns)` so `btn` doesn't leak globally, and read the clicked button via `this` inside `btnpress()` (plus guard clicks before game start with `if (!started) return;`).
-* **Live high score:** Update `highestScore.innerText` right after `maxScore = Math.max(score, maxScore)` instead of waiting for `levelup()`'s `setTimeout`.
+* **Live high score:** Update `highestScore.innerText` right after `maxScore = Math.max(score, maxScore)` instead of waiting for `levelup()`'s `setTimeout`. 
+# Module 27 — Async JavaScript & Promises
+
+> Runnable demos for every topic below are in `examples.js` (uncomment one section at a time).
+
+## 1. Call Stack
+* Tracks **which function is running** and **where to return** when it finishes.
+* **LIFO** (*Last In, First Out*): global file sits at the bottom as `(anonymous)`; each function call pushes a frame on top and pops off on return.
+* **DevTools tip:** Use breakpoints or `debugger;` in **Sources** tab; `F11` (Step Into) watches frames push/pop; clicking a lower frame shows its local `Scope` and caller line.
+* **Stack Overflow:** Unbounded recursion fills the stack → `RangeError: Maximum call stack size exceeded`.
+
+## 2. Single-Threaded JS & Async Behavior (Interview Answer)
+* **JS engine** (e.g., V8) is **single-threaded & synchronous** — only **one Call Stack**, executes one instruction at a time.
+* **Why JS appears asynchronous** (via the **Runtime Environment**, not the JS thread):
+  1. **Web APIs (browser) / `libuv` (Node.js):** Handles timers, network (`fetch`), DOM events, and I/O outside the Call Stack.
+  2. **Microtask Queue (high priority):** Promise `.then()` / `.catch()` / `.finally()`, `async`/`await` continuations, `queueMicrotask`.
+  3. **Macrotask / Callback Queue (lower priority):** `setTimeout`, `setInterval`, DOM callbacks, I/O callbacks.
+  4. **Event Loop:** Whenever the Call Stack is empty, it drains **all microtasks first**, then moves the next macrotask onto the stack.
+* **Gotcha:** `setTimeout(fn, 0)` is a *minimum* delay, not instant—it still waits for the Call Stack and Microtask Queue to clear.
+* **Execution order rule:** Synchronous code → Microtasks (Promises) → Macrotasks (`setTimeout`).
+
+## 3. Callback Hell (Pyramid of Doom)
+* Sequential async steps written as nested callbacks drift sideways and become hard to read/debug (e.g., nested `changeColor()`).
+* **Problems:**
+  * Deep indentation & poor readability
+  * Repeated error handling at every nesting level
+  * **Inversion of Control:** handing your callback to another function and trusting it executes once, in order, with valid args
+* **How to prevent it:**
+  1. **Promises & chaining** (`.then()` / `.catch()`)
+  2. **`async` / `await`** with `try` / `catch` (Module 28)
+  3. **Named helper functions** (reduces indentation slightly; Promises / `async`-`await` are standard)
+
+## 4. Promises (`resolve`, `reject`, `.then()`, `.catch()`)
+* **Definition:** A Promise is an **object** representing the eventual completion (fulfillment) or failure (rejection) of an async operation and its resulting value.
+* **Executor:** `new Promise((resolve, reject) => { ... })` — parameter names can vary (e.g., `success`, `failure`), but `(resolve, reject)` is standard.
+* **3 States (immutable once settled):**
+  * `pending` → operation in progress (`[[PromiseResult]]: undefined`)
+  * `fulfilled` → `resolve(value)` called (`[[PromiseResult]]: value`)
+  * `rejected` → `reject(error)` called (`[[PromiseResult]]: error`)
+* **Consumers:**
+  * `.then((result) => ...)` → runs when `fulfilled`
+  * `.catch((error) => ...)` → runs when `rejected`
+* **Gotcha:** Calling `resolve()` / `reject()` does **not** exit the function like `return` — code below it still runs unless placed earlier or paired with `return`.
+
+```js
+new Promise((resolve, reject) => { /* async work */ })
+  .then((result) => { /* success */ })
+  .catch((error) => { /* failure */ });
+```
+
+## 5. Promise Chaining vs. Callback Hell
+* **Rule:** Return the next Promise inside `.then()` so the following `.then()` waits for it. Missing `return` breaks the chain and runs the next `.then()` immediately with `undefined`.
+
+| Aspect | Callback Hell | Promise Chaining |
+| :--- | :--- | :--- |
+| **Structure** | Deeply nested sideways | Flat, vertical top-to-bottom |
+| **Error handling** | Separate failure handler per level | Single `.catch()` catches any rejection above |
+| **Trust / Control** | Inversion of Control | Settles once; handlers guaranteed via microtask queue |
+| **Data passing** | Extra wrapper params at each level | Returned values flow cleanly to next `.then(result)` |
+| **Optimization nuance** | Slightly less object allocation | Optimizes **readability, maintainability & error flow**, not raw CPU speed (minor microtask overhead) |
+
+## 6. Resolving / Rejecting With Data & Console Inspection
+* Always pass a value/message into `resolve(data)` and `reject(err)` — calling `resolve()` / `reject()` empty delivers `undefined` to `.then(result)` / `.catch(error)`.
+* **Inspecting state in Console (`changeColor`):**
+  * `let req = changeColor("red", 9000);` → checked immediately: `[[PromiseState]]: "pending"`, `[[PromiseResult]]: undefined`.
+  * Checked after 9s (or using `1000`ms after 1s): `[[PromiseState]]: "fulfilled"`, `[[PromiseResult]]: "color changed"`.
+  * Once settled (`fulfilled` / `rejected`), `req` stays in that state permanently.
+* **Chain pattern:** Replace nested `changeColor("red", 1000, () => changeColor(...))` with `.then(() => return changeColor(...))` + a single `.catch()` at the end.

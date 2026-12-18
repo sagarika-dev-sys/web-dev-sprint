@@ -217,156 +217,415 @@
 //     }
 // };
 
-// ==========================================
-// 1. ARRAY METHODS — forEach
-// ==========================================
-const arr1 = [1, 2, 3];
-arr1.forEach((el) => {
-  console.log("forEach element:", el); // 1, 2, 3
-});
+// // ==========================================
+// // 1. ARRAY METHODS — forEach
+// // ==========================================
+// const arr1 = [1, 2, 3];
+// arr1.forEach((el) => {
+//   console.log("forEach element:", el); // 1, 2, 3
+// });
 
-const students = [
-  { name: "Aman", marks: 95 },
-  { name: "Sagarika", marks: 94.4 }
-];
-students.forEach((student) => {
-  console.log(`${student.name}: ${student.marks}`);
-});
+// const students = [
+//   { name: "Aman", marks: 95 },
+//   { name: "Sagarika", marks: 94.4 }
+// ];
+// students.forEach((student) => {
+//   console.log(`${student.name}: ${student.marks}`);
+// });
+
+// // ==========================================
+// // 2. MAP & FILTER
+// // ==========================================
+// const nums = [1, 2, 3, 4, 5, 6];
+
+// // map -> transforms EVERY element (same length)
+// const doubled = nums.map((el) => el * 2);
+// console.log("map (doubled):", doubled); // [2, 4, 6, 8, 10, 12]
+
+// // filter -> keeps ONLY elements where condition is true
+// const evens = nums.filter((el) => el % 2 === 0);
+// console.log("filter (evens):", evens); // [2, 4, 6]
+
+// // ==========================================
+// // 3. EVERY & SOME
+// // ==========================================
+// // every -> true ONLY if ALL elements pass (like &&)
+// const allEven = [2, 4, 6].every((el) => el % 2 === 0);
+// console.log("every (all even?):", allEven); // true
+
+// // some -> true if AT LEAST ONE element passes (like ||)
+// const hasEven = [1, 3, 4].some((el) => el % 2 === 0);
+// console.log("some (any even?):", hasEven); // true
+
+// // ==========================================
+// // 4. REDUCE METHOD
+// // ==========================================
+// const values = [1, 2, 3, 4];
+// const sumTotal = values.reduce((acc, el) => {
+//   // Step 1: acc=1, el=2 -> 3
+//   // Step 2: acc=3, el=3 -> 6
+//   // Step 3: acc=6, el=4 -> 10
+//   return acc + el;
+// });
+// console.log("reduce (sum):", sumTotal); // 10
+
+// // ==========================================
+// // 5. MAXIMUM IN ARRAY (using reduce)
+// // ==========================================
+// const scores = [1, 4, 2, 5, 9, 7, 2];
+// const maxScore = scores.reduce((max, el) => {
+//   return el > max ? el : max;
+// });
+// console.log("reduce (max):", maxScore); // 9
+
+// // ==========================================
+// // 6. PRACTICE Qs (Multiples of 10 & Minimum)
+// // ==========================================
+// // Q1: Check if all numbers in an array are multiples of 10
+// const tens = [10, 20, 30, 40];
+// const allMultOf10 = tens.every((el) => el % 10 === 0);
+// console.log("All multiples of 10?:", allMultOf10); // true
+
+// // Q2: Find the minimum number in an array
+// const minScore = scores.reduce((min, el) => (el < min ? el : min));
+// console.log("reduce (min):", minScore); // 1
+
+// // ==========================================
+// // 7. DEFAULT PARAMETERS
+// // ==========================================
+// function add(a, b = 2) {
+//   return a + b;
+// }
+// console.log("add(5, 3):", add(5, 3)); // 8 (b = 3)
+// console.log("add(5):", add(5));       // 7 (b defaults to 2)
+
+// // ==========================================
+// // 8. SPREAD (Function Calls & Strings)
+// // ==========================================
+// const spreadNums = [12, 4, 89, 2, 35];
+// console.log("Math.min with spread:", Math.min(...spreadNums)); // 2
+// console.log("Spread string:", ..."JS");                        // J S
+
+// // ==========================================
+// // 9. SPREAD (Array Literals)
+// // ==========================================
+// const oddNums = [1, 3, 5];
+// const evenNums = [2, 4, 6];
+
+// const allNums = [...oddNums, ...evenNums]; // Merges into a new independent array
+// const chars = [..."hello"];                // Splits string into char array
+// console.log("Merged arrays:", allNums);    // [1, 3, 5, 2, 4, 6]
+// console.log("Chars array:", chars);        // ['h', 'e', 'l', 'l', 'o']
+
+// // ==========================================
+// // 10. SPREAD (Object Literals)
+// // ==========================================
+// const userData = { email: "sagarika@example.com", role: "student" };
+// const userCopy = { ...userData, id: 101, country: "India" };
+// console.log("Copied + extended object:", userCopy);
+
+// // Spreading an array into an object uses indices as keys
+// const arrToObj = { ...[10, 20, 30] };
+// console.log("Array to Object:", arrToObj); // { '0': 10, '1': 20, '2': 30 }
+
+// // ==========================================
+// // 11. REST (Packing Arguments into an Array)
+// // ==========================================
+// function sumAll(...args) {
+//   return args.reduce((acc, el) => acc + el);
+// }
+// console.log("Rest sumAll:", sumAll(10, 20, 30, 40)); // 100
+
+// // Mixing regular parameter + rest (rest MUST be last)
+// function minWithMsg(msg, ...args) {
+//   const smallest = args.reduce((min, el) => (el < min ? el : min));
+//   console.log(msg, smallest);
+// }
+// minWithMsg("Smallest value is:", 45, 12, 78, 5); // Smallest value is: 5
+
+// // ==========================================
+// // 12. DESTRUCTURING (Arrays — by Position)
+// // ==========================================
+// const runners = ["tony", "bruce", "peter", "steve", "natasha"];
+// const [winner, runnerUp, ...others] = runners;
+
+// console.log("Winner:", winner);     // "tony"
+// console.log("Runner-up:", runnerUp); // "bruce"
+// console.log("Others:", others);     // ["peter", "steve", "natasha"]
+
+// // ==========================================
+// // 13. DESTRUCTURING (Objects — by Key Name)
+// // ==========================================
+// const profile = {
+//   name: "Sagarika",
+//   age: 20,
+//   username: "sagarika_dev",
+//   password: "secret"
+// };
+
+// // Basic destructuring (matches exact key names)
+// const { name, age } = profile;
+// console.log("Basic obj destructure:", name, age); // "Sagarika" 20
+
+// // Renaming (username -> user) + Default fallback (city)
+// const { username: user, city = "Raipur" } = profile;
+// console.log("Renamed + default:", user, city); // "sagarika_dev" "Raipur"
+
+
+// callback hell :
 
 // ==========================================
-// 2. MAP & FILTER
+// MODULE 27 — ASYNC JS & PROMISES
+// (Uncomment ONE section at a time to test)
 // ==========================================
-const nums = [1, 2, 3, 4, 5, 6];
 
-// map -> transforms EVERY element (same length)
-const doubled = nums.map((el) => el * 2);
-console.log("map (doubled):", doubled); // [2, 4, 6, 8, 10, 12]
+// ------------------------------------------
+// 14. CALL STACK (test with Sources breakpoints)
+// ------------------------------------------
+// function one() {
+//   return 1;
+// }
+// function two() {
+//   return one() + one();
+// }
+// function three() {
+//   // debugger; // Optional: force pause inside three()
+//   let ans = two() + one();
+//   console.log(ans);
+// }
+// three();
 
-// filter -> keeps ONLY elements where condition is true
-const evens = nums.filter((el) => el % 2 === 0);
-console.log("filter (evens):", evens); // [2, 4, 6]
+// ------------------------------------------
+// 15. SINGLE-THREADED JS & EVENT LOOP ORDER
+// ------------------------------------------
+// console.log("1. Start");
+//
+// setTimeout(() => {
+//   console.log("4. Macrotask (setTimeout 0ms)");
+// }, 0);
+//
+// Promise.resolve().then(() => {
+//   console.log("3. Microtask (Promise .then)");
+// });
+//
+// console.log("2. End");
+// // Output: 1. Start -> 2. End -> 3. Microtask -> 4. Macrotask
 
-// ==========================================
-// 3. EVERY & SOME
-// ==========================================
-// every -> true ONLY if ALL elements pass (like &&)
-const allEven = [2, 4, 6].every((el) => el % 2 === 0);
-console.log("every (all even?):", allEven); // true
+// ------------------------------------------
+// 16. CALLBACK HELL — Nested changeColor
+// (Requires an <h1> element in examples.html)
+// ------------------------------------------
+// const h1 = document.querySelector("h1");
+//
+// function changeColorCB(color, delay, nextColorChange) {
+//   setTimeout(() => {
+//     h1.style.color = color;
+//     if (nextColorChange) nextColorChange();
+//   }, delay);
+// }
+//
+// changeColorCB("red", 1000, () => {
+//   changeColorCB("blue", 1000, () => {
+//     changeColorCB("yellow", 1000, () => {
+//       changeColorCB("orange", 1000, () => {
+//         console.log("All colors finished");
+//       });
+//     });
+//   });
+// });
 
-// some -> true if AT LEAST ONE element passes (like ||)
-const hasEven = [1, 3, 4].some((el) => el % 2 === 0);
-console.log("some (any even?):", hasEven); // true
+// ------------------------------------------
+// 17. BEFORE PROMISES — Callback Hell savetodb
+// ------------------------------------------
+// function savetodbCB(data, success, failure) {
+//   let internetSpeed = Math.floor(Math.random() * 10) + 1;
+//   console.log("int speed:", internetSpeed);
+//   if (internetSpeed > 4) {
+//     success();
+//   } else {
+//     failure();
+//   }
+// }
+//
+// savetodbCB(
+//   "sagarika",
+//   () => {
+//     console.log("data1 saved");
+//     savetodbCB(
+//       "hello",
+//       () => {
+//         console.log("data2 saved");
+//         savetodbCB(
+//           "bye!",
+//           () => {
+//             console.log("data3 saved");
+//           },
+//           () => {
+//             console.log("failure 3: weak connection");
+//           }
+//         );
+//       },
+//       () => {
+//         console.log("failure 2: weak connection");
+//       }
+//     );
+//   },
+//   () => {
+//     console.log("failure 1: weak connection");
+//   }
+// );
 
-// ==========================================
-// 4. REDUCE METHOD
-// ==========================================
-const values = [1, 2, 3, 4];
-const sumTotal = values.reduce((acc, el) => {
-  // Step 1: acc=1, el=2 -> 3
-  // Step 2: acc=3, el=3 -> 6
-  // Step 3: acc=6, el=4 -> 10
-  return acc + el;
-});
-console.log("reduce (sum):", sumTotal); // 10
+// ------------------------------------------
+// 18. PROMISES — resolve/reject + .then() / .catch()
+// ------------------------------------------
+// function savetodb(data) {
+//   return new Promise((resolve, reject) => {
+//     let internetSpeed = Math.floor(Math.random() * 10) + 1;
+//     console.log("int speed:", internetSpeed); // Logged BEFORE resolve/reject
+//     if (internetSpeed > 4) {
+//       resolve("success: data was saved");
+//     } else {
+//       reject("failure: weak connection");
+//     }
+//   });
+// }
+//
+// // Basic .then() / .catch()
+// savetodb("sagarika")
+//   .then(() => {
+//     console.log("promise was resolved");
+//   })
+//   .catch(() => {
+//     console.log("promise was rejected");
+//   });
 
-// ==========================================
-// 5. MAXIMUM IN ARRAY (using reduce)
-// ==========================================
-const scores = [1, 4, 2, 5, 9, 7, 2];
-const maxScore = scores.reduce((max, el) => {
-  return el > max ? el : max;
-});
-console.log("reduce (max):", maxScore); // 9
+// ------------------------------------------
+// 19. PROMISE CHAINING WITH DATA (result & error)
+// (Uses savetodb from Section 18)
+// ------------------------------------------
+// savetodb("sagarika")
+//   .then((result) => {
+//     console.log("data1 saved.");
+//     console.log("result of promise:", result);
+//     return savetodb("hello"); // Must return next Promise
+//   })
+//   .then((result) => {
+//     console.log("data2 saved.");
+//     console.log("result of promise:", result);
+//     return savetodb("bye!");
+//   })
+//   .then((result) => {
+//     console.log("data3 saved.");
+//     console.log("result of promise:", result);
+//   })
+//   .catch((error) => {
+//     console.log("promise was rejected");
+//     console.log("error of promise:", error);
+//   });
 
-// ==========================================
-// 6. PRACTICE Qs (Multiples of 10 & Minimum)
-// ==========================================
-// Q1: Check if all numbers in an array are multiples of 10
-const tens = [10, 20, 30, 40];
-const allMultOf10 = tens.every((el) => el % 10 === 0);
-console.log("All multiples of 10?:", allMultOf10); // true
+// ------------------------------------------
+// 20. changeColor WITH PROMISE CHAINING
+// (Test in Console: let req = changeColor("red", 9000); req)
+// ------------------------------------------
+// const h1 = document.querySelector("h1");
+//
+// function changeColor(color, delay) {
+//   return new Promise((resolve, reject) => {
+//     if (!h1) return reject("<h1> element not found");
+//     setTimeout(() => {
+//       h1.style.color = color;
+//       resolve("color changed");
+//     }, delay);
+//   });
+// }
+//
+// changeColor("red", 1000)
+//   .then((res) => {
+//     console.log("red:", res);
+//     return changeColor("blue", 1000);
+//   })
+//   .then((res) => {
+//     console.log("blue:", res);
+//     return changeColor("yellow", 1000);
+//   })
+//   .then((res) => {
+//     console.log("yellow:", res);
+//     return changeColor("orange", 1000);
+//   })
+//   .then((res) => {
+//     console.log("orange:", res);
+//   })
+//   .catch((err) => {
+//     console.log("color change failed:", err);
+//   });
 
-// Q2: Find the minimum number in an array
-const minScore = scores.reduce((min, el) => (el < min ? el : min));
-console.log("reduce (min):", minScore); // 1
+// async function greet() {
+//   throw "404 page not found";
+//   return "hello";
+// }
+// greet()
+// .then((result)=>{
+//   console.log("resolved");
+//   console.log(result);
+// })
+// .catch((error)=>{
+//   console.log("rejected.");
+//   console.log(error);
+// })
 
-// ==========================================
-// 7. DEFAULT PARAMETERS
-// ==========================================
-function add(a, b = 2) {
-  return a + b;
+// function getNo(){
+//   return new Promise((resolve,reject)=>{
+//     setTimeout(() => {
+//       let num = Math.floor(Math.random() * 10) +1 ;
+//       console.log(num);
+//       resolve();
+//     }, 1000);
+//   })
+// }
+// async function demo() {
+//  await getNo();
+//  await getNo();
+//  await getNo();
+// }
+// demo();
+
+// const h1 = document.querySelector("h1");
+
+// function changeColor(color, delay) {
+//   return new Promise((resolve, reject) => {
+//     setTimeout(() => {
+//       let num = Math.floor(Math.random() * 5)+1;
+//       if(num>3){
+//         reject("promise reject.");
+//       }
+//       console.log(num);
+//       h1.style.color = color;
+//       console.log(`color changed to ${color}`);
+//       resolve("color changed");
+//     }, delay);
+//   });
+// }
+
+// async function demo() {
+//   try{
+//    await changeColor("red",1000);
+//    await changeColor("blue",1000);
+//    await changeColor("yellow",1000);
+//     changeColor("orange",1000);
+// } catch (err){
+//   console.log(err);
+// }
+// }
+
+
+
+// let catfact = '{"fact":"After humans, mountain lions have the largest range of any mammal in the Western Hemisphere.","length":92}';
+//  let validRespone = JSON.parse(catfact);
+//  console.log(validRespone.fact);
+
+let student = {
+  name: "sagarika",
+  grade: 7.86,
 }
-console.log("add(5, 3):", add(5, 3)); // 8 (b = 3)
-console.log("add(5):", add(5));       // 7 (b defaults to 2)
-
-// ==========================================
-// 8. SPREAD (Function Calls & Strings)
-// ==========================================
-const spreadNums = [12, 4, 89, 2, 35];
-console.log("Math.min with spread:", Math.min(...spreadNums)); // 2
-console.log("Spread string:", ..."JS");                        // J S
-
-// ==========================================
-// 9. SPREAD (Array Literals)
-// ==========================================
-const oddNums = [1, 3, 5];
-const evenNums = [2, 4, 6];
-
-const allNums = [...oddNums, ...evenNums]; // Merges into a new independent array
-const chars = [..."hello"];                // Splits string into char array
-console.log("Merged arrays:", allNums);    // [1, 3, 5, 2, 4, 6]
-console.log("Chars array:", chars);        // ['h', 'e', 'l', 'l', 'o']
-
-// ==========================================
-// 10. SPREAD (Object Literals)
-// ==========================================
-const userData = { email: "sagarika@example.com", role: "student" };
-const userCopy = { ...userData, id: 101, country: "India" };
-console.log("Copied + extended object:", userCopy);
-
-// Spreading an array into an object uses indices as keys
-const arrToObj = { ...[10, 20, 30] };
-console.log("Array to Object:", arrToObj); // { '0': 10, '1': 20, '2': 30 }
-
-// ==========================================
-// 11. REST (Packing Arguments into an Array)
-// ==========================================
-function sumAll(...args) {
-  return args.reduce((acc, el) => acc + el);
-}
-console.log("Rest sumAll:", sumAll(10, 20, 30, 40)); // 100
-
-// Mixing regular parameter + rest (rest MUST be last)
-function minWithMsg(msg, ...args) {
-  const smallest = args.reduce((min, el) => (el < min ? el : min));
-  console.log(msg, smallest);
-}
-minWithMsg("Smallest value is:", 45, 12, 78, 5); // Smallest value is: 5
-
-// ==========================================
-// 12. DESTRUCTURING (Arrays — by Position)
-// ==========================================
-const runners = ["tony", "bruce", "peter", "steve", "natasha"];
-const [winner, runnerUp, ...others] = runners;
-
-console.log("Winner:", winner);     // "tony"
-console.log("Runner-up:", runnerUp); // "bruce"
-console.log("Others:", others);     // ["peter", "steve", "natasha"]
-
-// ==========================================
-// 13. DESTRUCTURING (Objects — by Key Name)
-// ==========================================
-const profile = {
-  name: "Sagarika",
-  age: 20,
-  username: "sagarika_dev",
-  password: "secret"
-};
-
-// Basic destructuring (matches exact key names)
-const { name, age } = profile;
-console.log("Basic obj destructure:", name, age); // "Sagarika" 20
-
-// Renaming (username -> user) + Default fallback (city)
-const { username: user, city = "Raipur" } = profile;
-console.log("Renamed + default:", user, city); // "sagarika_dev" "Raipur"
+let jsonres = JSON.stringify(student);
+console.log(jsonres);

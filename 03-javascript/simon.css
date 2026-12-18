@@ -1,24 +1,155 @@
-body{
-    text-align: center;
-}
-.btn {
-    height: 200px;
-    width: 200px;
-    border-radius: 20%;
-    border: 10px solid black;
-    margin: 3rem;
-}
-.btn-container {
-    display: flex;
-    justify-content: center;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background-color: #000000;
+  color: #f0ede6;
+  font-family: "Chakra Petch", monospace;
+  transition: background-color 0.2s ease;
+}
+
+h1 {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1.25rem, 4vw, 2.1rem);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: #f0ede6;
+  text-shadow: 4px 4px 0 #262932;
+}
+
+h2 {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.5;
+  min-height: 3rem; /* Prevents layout jump when Game Over wraps to 2 lines */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #b8bcc4;
+}
+
+h2 b {
+  color: #d9ae5f;
+}
+
+button {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: #eae6df;
+  color: #0d0f12;
+  padding: 0.85rem 1.8rem;
+  border: 3px solid #16181e;
+  border-radius: 10px;
+  box-shadow: 0 5px 0 #7b808a;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+button:hover {
+  background-color: #f7f5ee;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #7b808a;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #7b808a;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #d9ae5f;
+  background-color: #121419;
+  border: 1px solid #2a2e38;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+}
+
+.btn-container {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.9rem, 3vw, 1.5rem);
+  margin-top: 0.5rem;
+}
+
+.line-1,
+.line-2 {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 3vw, 1.5rem);
+}
+
+.btn {
+  height: clamp(120px, 34vw, 175px);
+  width: clamp(120px, 34vw, 175px);
+  border-radius: 22px;
+  border: 4px solid #16181e;
+  box-shadow: 0 7px 0 #1f232c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+  color: rgba(17, 19, 23, 0.72);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, background-color 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.06);
+}
+
+/* Matte tile colors matching their class names */
 .red {
-  background-color:rgb(193, 54, 77);
-}.yellow {
-  background-color: rgb(64, 169, 210);
-}.green {
-  background-color:rgb(234, 173, 29);
-}.purple {
-  background-color:rgb(20, 169, 102);
+  background-color: #c95d63;
+}
+
+.yellow {
+  background-color: #d9ae5f;
+}
+
+.green {
+  background-color: #64a382;
+}
+
+.purple {
+  background-color: #8a74b8;
+}
+
+/* Flash states kept BELOW tile colors so they override background-color */
+.flash {
+  background-color: #f7f5ee;
+  color: #111317;
+  transform: scale(1.03);
+  box-shadow: 0 7px 0 #8d8b85, 0 0 24px rgba(247, 245, 238, 0.5);
+}
+
+.user-flash {
+  background-color: #232833;
+  border-color: #eae6df;
+  color: #eae6df;
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 #0d0f12;
+}
+
+.gameover {
+  background-color: #5c1d24;
 }
