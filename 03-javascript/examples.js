@@ -539,93 +539,240 @@
 //   });
 // }
 //
-// changeColor("red", 1000)
-//   .then((res) => {
-//     console.log("red:", res);
-//     return changeColor("blue", 1000);
-//   })
-//   .then((res) => {
-//     console.log("blue:", res);
-//     return changeColor("yellow", 1000);
-//   })
-//   .then((res) => {
-//     console.log("yellow:", res);
-//     return changeColor("orange", 1000);
-//   })
-//   .then((res) => {
-//     console.log("orange:", res);
-//   })
-//   .catch((err) => {
-//     console.log("color change failed:", err);
-//   });
+// ==========================================
+// MODULE 28 — ASYNC/AWAIT, JSON, APIs & FETCH
+// (Uncomment ONE section at a time with Ctrl + /)
+// ==========================================
 
-// async function greet() {
-//   throw "404 page not found";
-//   return "hello";
+// ------------------------------------------
+// 21. async KEYWORD (returns a Promise)
+// ------------------------------------------
+// // NOTE: throw exits immediately, so return "hello" below it is unreachable unless you comment out throw.
+// async function greet() {                          // async makes greet() always return a Promise
+//   throw "404 page not found";                     // Rejects the returned Promise with this value
+//   return "hello";                                 // Would resolve the Promise with "hello" if reached
 // }
-// greet()
-// .then((result)=>{
-//   console.log("resolved");
-//   console.log(result);
+// greet()                                           // Calls greet() and receives the returned Promise
+// .then((result)=>{                                 // Runs if the Promise resolves (fulfilled)
+//   console.log("resolved");                        // Logs resolution label
+//   console.log(result);                            // Logs resolved value ("hello")
 // })
-// .catch((error)=>{
-//   console.log("rejected.");
-//   console.log(error);
+// .catch((error)=>{                                 // Runs if the Promise rejects (throw happened)
+//   console.log("rejected.");                       // Logs rejection label
+//   console.log(error);                             // Logs rejected reason ("404 page not found")
 // })
 
-// function getNo(){
-//   return new Promise((resolve,reject)=>{
-//     setTimeout(() => {
-//       let num = Math.floor(Math.random() * 10) +1 ;
-//       console.log(num);
-//       resolve();
+// ------------------------------------------
+// 22. await KEYWORD — getNo()
+// ------------------------------------------
+// // NOTE: await pauses only its surrounding async function until the Promise settles.
+// function getNo(){                                 // Returns a Promise that prints a random number after 1s
+//   return new Promise((resolve,reject)=>{          // Creates Promise with resolve and reject callbacks
+//     setTimeout(() => {                            // Waits 1000ms before executing callback
+//       let num = Math.floor(Math.random() * 10) +1 ; // Random integer from 1 to 10
+//       console.log(num);                           // Prints the generated number
+//       resolve();                                  // Marks Promise fulfilled (with undefined) so next await resumes
 //     }, 1000);
 //   })
 // }
-// async function demo() {
-//  await getNo();
-//  await getNo();
-//  await getNo();
+// async function demo() {                           // Must be async to use await inside
+//  await getNo();                                   // Runs 1st getNo(), waits 1s until resolved
+//  await getNo();                                   // Runs 2nd getNo(), waits 1s until resolved
+//  await getNo();                                   // Runs 3rd getNo(), waits 1s until resolved
 // }
-// demo();
+// demo();                                           // Starts demo() immediately
 
-// const h1 = document.querySelector("h1");
-
-// function changeColor(color, delay) {
-//   return new Promise((resolve, reject) => {
-//     setTimeout(() => {
-//       let num = Math.floor(Math.random() * 5)+1;
-//       if(num>3){
-//         reject("promise reject.");
-//       }
-//       console.log(num);
-//       h1.style.color = color;
-//       console.log(`color changed to ${color}`);
-//       resolve("color changed");
+// ------------------------------------------
+// 23. await KEYWORD — changeColor()
+// ------------------------------------------
+// // NOTE: Requires an <h1> element in examples.html.
+// // NOTE: demo() is defined here without being called — type demo(); in Console to run it.
+// const h1 = document.querySelector("h1");          // Selects the first <h1> element
+//
+// function changeColor(color, delay) {              // Returns a Promise that changes h1 color after delay
+//   return new Promise((resolve, reject) => {       // Creates Promise object
+//     if (!h1) return reject("<h1> element not found"); // Guards against missing <h1> and exits early
+//     setTimeout(() => {                            // Schedules color change after delay ms
+//       h1.style.color = color;                     // Updates <h1> text color
+//       resolve("color changed");                   // Fulfills Promise with confirmation string
 //     }, delay);
 //   });
 // }
+//
+// async function demo() {                           // Runs each color change sequentially
+//    await changeColor("red",1000);                 // Changes to red after 1s, then waits
+//    await changeColor("blue",1000);                // Changes to blue after 1s, then waits
+//    await changeColor("yellow",1000);              // Changes to yellow after 1s, then waits
+//     changeColor("orange",1000);                   // Fires orange after 1s (no await here, so demo() doesn't wait for it)
+// }
 
-// async function demo() {
-//   try{
-//    await changeColor("red",1000);
-//    await changeColor("blue",1000);
-//    await changeColor("yellow",1000);
-//     changeColor("orange",1000);
-// } catch (err){
-//   console.log(err);
+// ------------------------------------------
+// 24. HANDLING REJECTIONS — try / catch
+// ------------------------------------------
+// // NOTE: Requires an <h1> element in examples.html. Call demo(); in Console to run.
+// // NOTE: reject() does not exit the setTimeout callback by itself, so lines below it still run unless you return.
+// // NOTE: orange has no await, so try/catch here will not catch a rejection from orange.
+// const h1 = document.querySelector("h1");          // Selects the first <h1> element
+//
+// function changeColor(color, delay) {              // Same color changer with random rejection chance
+//   return new Promise((resolve, reject) => {       // Creates Promise object
+//     setTimeout(() => {                            // Schedules execution after delay ms
+//       let num = Math.floor(Math.random() * 5)+1;  // Random integer from 1 to 5
+//       if(num>3){                                  // Rejects when num is 4 or 5 (40% chance)
+//         reject("promise reject.");                // Marks Promise rejected (lines below still execute without return)
+//       }
+//       console.log(num);                           // Prints random number
+//       h1.style.color = color;                     // Updates <h1> text color
+//       console.log(`color changed to ${color}`);   // Logs color change message
+//       resolve("color changed");                   // Ignored if Promise already rejected above
+//     }, delay);
+//   });
+// }
+//
+// async function demo() {                           // Wraps awaited calls in try/catch
+//   try{                                            // Monitors awaited Promises for rejection
+//    await changeColor("red",1000);                 // Step 1: red (jumps to catch if rejected)
+//    await changeColor("blue",1000);                // Step 2: blue (skipped if red rejected)
+//    await changeColor("yellow",1000);              // Step 3: yellow (skipped if earlier step rejected)
+//     changeColor("orange",1000);                   // Step 4: orange (not awaited, so rejection bypasses catch)
+// } catch (err){                                    // Receives rejection value from any awaited call above
+//   console.log(err);                               // Logs "promise reject."
 // }
 // }
 
+// ------------------------------------------
+// 25. JSON — Accessing JSON Data (JSON.parse)
+// ------------------------------------------
+// // NOTE: JSON.stringify(jsObj) does the reverse (JS object -> JSON string) and drops undefined values.
+// let catfact = '{"fact":"After humans, mountain lions have the largest range of any mammal in the Western Hemisphere.","length":92}'; // Raw JSON string
+//  let validRespone = JSON.parse(catfact);          // Parses JSON string into a usable JS object
+//  console.log(validRespone.fact);                  // Accesses the "fact" property from the JS object
 
+// ------------------------------------------
+// 26. FIRST API REQUEST — fetch() with .then()
+// ------------------------------------------
+// // NOTE: fetch() returns a Promise for the Response; res.json() returns a 2nd Promise for parsed data.
+// let url = "https://catfact.ninja/fact";           // API endpoint returning a random cat fact as JSON
+// fetch(url)                                        // Sends async HTTP GET request; returns Promise -> Response
+// .then((res)=>{                                    // Runs when response arrives (res = Response object)
+//   return res.json();                              // Parses response body from JSON; returns 2nd Promise -> JS object
+// })                                                // Passes that Promise to the next .then()
+// .then((data)=>{                                   // Runs once 1st JSON parsing finishes (data = JS object)
+//   console.log("data1 : ",data.fact);              // Logs first cat fact
+//   return fetch(url);                              // Sends 2nd GET request and returns its Promise to the chain
+// })                                                // Next .then() waits for the 2nd Response
+// .then((res)=>{                                    // Runs when 2nd response arrives
+//   return res.json();                              // Parses 2nd response body; returns Promise -> JS object
+// })                                                // Passes parsed 2nd data to the next .then()
+// .then((data2)=>{                                  // Runs once 2nd JSON parsing finishes
+//   console.log("data2 : ",data2.fact);             // Logs second cat fact
+// })                                                // End of success chain
+// .catch((err)=>{                                   // Catches network/parse errors from any step above
+//   console.log("error : ",err);                    // Logs the error
+// })
+//
+// console.log("hello!!");                           // Runs synchronously FIRST, before fetch() finishes
 
-// let catfact = '{"fact":"After humans, mountain lions have the largest range of any mammal in the Western Hemisphere.","length":92}';
-//  let validRespone = JSON.parse(catfact);
-//  console.log(validRespone.fact);
+// ------------------------------------------
+// 27. API REQUEST — fetch() with async / await
+// ------------------------------------------
+// // NOTE: Call getFacts(); in Console (or add it below when testing) to trigger this request.
+// // NOTE: fetch() rejects on network/CORS errors, not 404/500 responses (check res.ok in real apps).
+// let url = "https://catfact.ninja/fact";           // API endpoint URL
+// async function getFacts() {                       // Declares async function (returns a Promise)
+//   try{                                            // Guards awaited API calls against errors/rejections
+//   let res = await fetch(url);                     // Pauses until HTTP GET Response arrives
+//   let fact = await res.json();                    // Pauses until body is parsed from JSON to JS object
+//   console.log(fact.fact);                         // Prints the cat fact string
+// } catch(err){                                     // Runs if fetch() or res.json() rejects/throws
+//   console.log("error: ", err);                    // Logs caught error
+// }
+// console.log("bye!!");                             // Runs AFTER try/catch finishes (not before API responds)
+// }
 
-let student = {
-  name: "sagarika",
-  grade: 7.86,
-}
-let jsonres = JSON.stringify(student);
-console.log(jsonres);
+// ==========================================
+// MODULE 29 — AXIOS, HEADERS & QUERY STRINGS
+// (Uncomment ONE section at a time with Ctrl + /)
+// ==========================================
+
+// ------------------------------------------
+// 28. AXIOS — GET Request (Dog Image API)
+// ------------------------------------------
+// // NOTE: Load the Axios CDN <script> above your JS file and include a <button> in HTML.
+// // NOTE: Return value "no img" is only received if the click handler awaits getImg().
+// let url2 = "https://dog.ceo/api/breeds/image/random";      // Random dog image JSON endpoint (not the /dog-api docs page)
+// let btn = document.querySelector("button");                // Selects the <button> element
+//
+// btn.addEventListener("click",async ()=>{                   // Runs when button is clicked
+//   getImg();                                                // Calls getImg() (add await + assign if you want the returned value)
+// })
+// async function getImg() {                                  // Fetches a random dog image URL via Axios
+//   try{                                                     // Guards the async Axios request
+//     let res = await axios.get(url2);                       // Sends GET request; Axios auto-parses JSON into res.data
+//     console.log(res.data.message);                         // Logs the image URL stored in res.data.message
+//   }
+//   catch(err){                                              // Catches network or HTTP errors (4xx/5xx)
+//     console.log("error :", err);                           // Logs the error details
+//     return "no img";                                       // Fallback value if caller awaits getImg()
+//   }
+// }
+
+// ------------------------------------------
+// 29. AXIOS + HEADERS — Sending Accept Header (Dad Jokes API)
+// ------------------------------------------
+// // NOTE: Call getJokes(); in Console (or add it below when testing) to trigger this request.
+// // NOTE: Without Accept: "application/json", icanhazdadjoke.com returns HTML instead of JSON.
+// const url3= "https://icanhazdadjoke.com";                  // Base endpoint URL (not /api docs page)
+//
+// async function getJokes() {                                // Async function to fetch a random joke
+//   try {                                                    // Guards the API request
+//     const config = {headers : {Accept : "application/json"}}; // Request headers config object
+//     let res = await axios.get(url3,config);                // Passes config as 2nd argument to axios.get()
+//     console.log(res.data.joke);                            // Logs the joke string from parsed JSON
+//   }
+//   catch(err){                                              // Runs if the request fails
+//     console.log(err);                                      // Logs error object
+//
+//   }
+// }
+
+// ------------------------------------------
+// 30. QUERY STRING & STATE FILTER (Original Draft — See Bug Notes)
+// ------------------------------------------
+// NOTE: Requires <input>, <button>, <ul>, and Axios CDN script in HTML.
+// NOTE: Original code preserved below — check the "BUG" comments before running (use fixed version from notes to run).
+// const url4 = "http://universities.hipolabs.com/search?name=india";
+// let ul = document.querySelector("ul");
+// let btn = document.querySelector("button");
+
+// btn.addEventListener("click", async () => {
+//   let state = document.querySelector("input").value.trim().toLowerCase();
+//   let colleges = await getUniversity();
+//   let filtered = state
+//     ? colleges.filter((clg) => {
+//         let stateprovince = clg["state-province"];
+//         return stateprovince && stateprovince.toLowerCase().includes(state);
+//       })
+//     : colleges;
+//   console.log(filtered);
+//   show(filtered);
+// });
+
+// function show(colleges) {
+//   ul.innerText = "";
+//   for (let clg of colleges) {
+//     let li = document.createElement("li");
+//     li.innerText = clg.name;
+//     ul.appendChild(li);
+//   }
+// }
+
+// async function getUniversity() {
+//   try {
+//     let res = await axios.get(url4);
+//     return res.data;
+//   } catch (err) {
+//     console.log("error:", err);
+//     return [];
+//   }
+// }

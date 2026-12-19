@@ -1182,3 +1182,146 @@ new Promise((resolve, reject) => { /* async work */ })
   * Checked after 9s (or using `1000`ms after 1s): `[[PromiseState]]: "fulfilled"`, `[[PromiseResult]]: "color changed"`.
   * Once settled (`fulfilled` / `rejected`), `req` stays in that state permanently.
 * **Chain pattern:** Replace nested `changeColor("red", 1000, () => changeColor(...))` with `.then(() => return changeColor(...))` + a single `.catch()` at the end.
+
+# Module 28 — Async/Await, JSON, APIs & `fetch`
+
+> Runnable demos (continuing from Section 20) are in `examples.js` — uncomment one section at a time.
+
+## 1. `async` Keyword
+* Declaring a function `async` **always makes it return a Promise** (even if it returns a plain value).
+  * `return value` → returns a **fulfilled** Promise resolved with `value`.
+  * `throw err` → returns a **rejected** Promise rejected with `err` (exits immediately; code below `throw` is unreachable).
+* Consumed with `.then()` / `.catch()` or `await`.
+
+## 2. `await` Keyword
+* Pauses execution **of its surrounding `async` function** (without blocking the rest of the browser/Call Stack) until the awaited Promise settles (`fulfilled` or `rejected`).
+* Valid inside `async` functions (and at the top level of ES modules).
+* Flattens Promise chains so sequential async steps read top-to-bottom like synchronous code.
+* **Gotcha:** Forgetting `await` fires the Promise in the background—subsequent code won't wait, and `try / catch` won't catch its rejection.
+
+## 3. Handling Rejections (`try` / `catch`)
+* Wrap `await` calls inside `try { ... } catch (err) { ... }`:
+  * If any awaited Promise rejects, execution jumps straight to `catch (err)` and skips the remaining lines in `try`.
+* **Gotcha:** Calling `reject()` does not stop a Promise executor callback—use `return reject(...)` so code below it (like DOM edits) doesn't still run.
+
+## 4. What Is an API? (Interview-Accurate Theory)
+* **Analogy (intuition only):** User (client) → Waiter (**API**) → Kitchen (server/database).
+* **Interview definition:** An **API (Application Programming Interface)** is a defined contract (set of rules, endpoints, and data formats) that allows two software systems to communicate without exposing each other's internal implementation.
+* **Web API (commonly REST over HTTP/HTTPS):**
+  * Exposes URLs called **endpoints** (e.g., `https://catfact.ninja/fact`).
+  * A **client** sends an **HTTP request** (method + URL + optional headers/body) to the endpoint.
+  * The **server** processes the request and sends back an **HTTP response** (status code + headers + payload, commonly **JSON**, though XML, HTML, or plain text are also valid).
+  * Promotes **decoupling**: frontend, mobile apps, and external services can share the same backend API.
+
+## 5. JSON (JavaScript Object Notation)
+* **Language-independent** lightweight text format for exchanging/storing structured data (not exclusive to JS—used by Python, Java, C++, Go, etc.).
+* **Syntax rules (stricter than JS objects):**
+  * Keys **must** be wrapped in **double quotes** (`"fact"`).
+  * Valid value types: `string`, `number`, `object`, `array`, `boolean`, `null`.
+  * **Invalid** in JSON: `undefined`, functions, comments, single-quoted strings, trailing commas.
+* **Docs & validation:** `www.json.org` (spec reference) + JSON validators (e.g., JSONLint or VS Code built-in syntax highlighting).
+
+## 6. Accessing JSON Data in JS
+* `JSON.parse(jsonString)` → parses a JSON **string** into a usable **JS object/value**.
+* `JSON.stringify(jsObj)` → converts a **JS object/value** into a JSON **string** (e.g., before sending in a request body or saving to `localStorage`).
+
+## 7. API Testing Tools
+* **Hoppscotch:** Lightweight, open-source, runs directly in the browser (no installation needed for basic testing).
+* **Postman:** Feature-rich industry standard (teams, workspaces, automated test scripts); desktop app requires installation (also offers a web version).
+
+## 8. AJAX (Asynchronous JavaScript and XML)
+* Technique for sending HTTP requests in the background and updating part of a webpage **without reloading the entire page**.
+* Historical name keeps **"XML"**, though modern apps typically exchange **JSON** instead.
+* Flow: Client triggers async request → API/Server responds → JS updates DOM dynamically.
+
+## 9. HTTP Verbs (Request Methods)
+| Verb | Purpose | Example |
+| :--- | :--- | :--- |
+| **`GET`** | Retrieve/read data (current focus) | Fetch cat fact or list of users |
+| **`POST`** | Create/submit new data | Register user or create a post |
+| **`PUT` / `PATCH`** | Replace / partially update existing data | Edit profile details |
+| **`DELETE`** | Remove data | Delete a comment or record |
+
+## 10. HTTP Status Codes
+Grouped by first digit: `2xx` Success, `3xx` Redirect, `4xx` Client Error, `5xx` Server Error.
+
+| Code | Meaning | Typical Cause |
+| :--- | :--- | :--- |
+| **`200`** | **OK** | Request succeeded |
+| **`201`** | **Created** | Resource created successfully (`POST`) |
+| **`400`** | **Bad Request** | Malformed syntax / invalid input from client |
+| **`401` / `403`** | **Unauthorized / Forbidden** | Missing login / lacks permission |
+| **`404`** | **Not Found** | Endpoint or requested resource doesn't exist |
+| **`500`** | **Internal Server Error** | Unhandled crash or bug on the server |
+
+## 11. Query Strings (Adding Info in URLs)
+* Key–value pairs appended after `?`, joined with `&`:
+  `https://example.com/search?q=dogs&page=2`
+* In **Hoppscotch**, query pairs appear in the **Parameters** tab and automatically sync with the URL bar.
+* **Unknown query params:** Many public APIs (like `catfact.ninja`) simply ignore unrecognized query keys, so the status stays `200 OK`—though stricter APIs with input validation may return `400 Bad Request`.
+
+## 12. HTTP Headers
+* Key–value **metadata** attached to HTTP requests and responses (extra context beyond the body).
+* Common headers:
+  * `Accept`: response format the client wants (e.g., `application/json`)
+  * `Content-Type`: format of the sent body (e.g., `application/json`)
+  * `Authorization`: API keys or tokens (e.g., `Bearer <token>`)
+  * `User-Agent`: identifies client software/browser
+* In Hoppscotch, set and inspect headers under the **Headers** tab.
+
+## 13. First API Request with `fetch()`
+* `fetch(url)` sends an HTTP request (`GET` by default) and returns a **Promise** resolving to a `Response` object (`res`).
+* **`res.json()`** reads the response body stream and returns a **second Promise** resolving to parsed JS data (so you chain two `.then()`s or use two `await`s).
+* **Important interview gotcha:** `fetch()` typically rejects on **network/CORS failures**, **not** on `404` or `500` HTTP responses—check `res.ok` in production code.
+* **Execution order:** Code outside the `.then()` chain (e.g., `console.log("hello!!")`) runs **immediately** before the API response arrives; code *after* `await` inside an `async` function (e.g., `console.log("bye!!")`) waits until the awaited calls finish or jump to `catch`.
+
+# Module 30 — Terminal & Shell Basics
+
+> Practice shell on Windows: **Git Bash** (inside VS Code terminal) so Unix/Linux commands match course demos.
+
+## 1. Key Terms (Command Line, Terminal, Console, Shell)
+
+| Term | Slide Definition | Quick Clarification |
+| :--- | :--- | :--- |
+| **Command Line** | Any interface used by entering textual commands (gen. Windows-centric) | Term applies across all OSes (often called **CLI**) |
+| **Terminal** | A type of command line (gen. Mac-centric) | The app/window that runs the shell (e.g., macOS Terminal, Windows Terminal) |
+| **Console** | A command-line interface used to work with your computer | Often used interchangeably with terminal; in web dev, also refers to DevTools Console |
+| **Shell** | A program running inside the terminal | Interprets typed commands and talks to the OS |
+| **Bash** | A popular shell on macOS / Linux | Standard default on most Linux distros; provided on Windows via **Git Bash** |
+| **Z-Shell (`zsh`)** | Another shell (default) | Default shell on modern macOS |
+
+## 2. Navigation & Paths
+
+* **Absolute Path:** Full path starting from the root directory `/` (or home shortcut `~`), works from anywhere.
+  * Example (Git Bash): `cd /c/Users/hp/Documents` or `cd ~/Documents`
+* **Relative Path:** Path starting from your **current working directory** (no leading `/` or `~`).
+  * Example: `cd Documents`, `cd ./03-javascript`, `cd ../css`
+
+| Shortcut | Meaning | Example |
+| :--- | :--- | :--- |
+| `/` | Root directory (top of filesystem) | `cd /` |
+| `~` | Home directory (`/c/Users/hp` in Git Bash) | `cd ~` |
+| `.` | Current directory | `cd .` / `ls ./src` |
+| `..` | Parent directory (one folder up) | `cd ..` / `cd ../..` |
+
+* **Helpful basics:** `pwd` (print current path), `ls` (list items), `mkdir <name>` (create folder), `clear` (clear screen).
+
+## 3. Flags & Manual Commands
+* **Flags:** Short (`-a`, `-l`) or long (`--help`) options passed after a command (separated by a space) to modify its behavior.
+* **Getting help on a command:**
+  * Linux / macOS: `man ls` (opens the full manual page; press `q` to quit)
+  * **Git Bash (Windows):** `man` is typically not installed — use **`ls --help`** (works as `<command> --help` for most tools)
+* **Common `ls` flags:**
+  * `ls -l` — long listing (permissions, owner, size, modified date)
+  * `ls -a` — show **all** items, including hidden dotfiles (e.g., `.git`, `.env`)
+  * `ls -la` — combine both flags (long listing + hidden files)
+
+## 4. Creating Files
+* `touch <filename>` — creates a new empty file (or updates its modified timestamp if it already exists).
+  * Multiple at once: `touch index.html style.css app.js`
+
+## 5. Deleting Files & Folders
+* `rm <file>` — removes one or more **files**.
+* `rmdir <folder>` — removes an **empty** folder only (fails if anything is inside).
+* `rm -rf <folder>` — removes a folder **and everything inside it** (`-r` = recursive, `-f` = force without confirmation prompts).
+* **Warning:** Terminal deletion bypasses the Recycle Bin — verify the current directory with `pwd` and `ls` before using `rm -rf`.
