@@ -111,4 +111,4 @@ git reset --hard <commit-hash>  # Move back AND discard later commits + uncommit
 
 ## 9. Forking
 * A **fork** is a new repository under your own GitHub account copied from another ("upstream") repository, sharing its code and visibility settings (e.g., public forks stay public).
-* Common in **open-source contributions**: you fork the repo, clone *your* fork, push changes to a branch on your fork, and open a **Pull Request** back to the original upstream repo.
+* Common in **open-source contributions**: you fork the repo, clone *your* fork, push changes to a branch on your fork, and open a **Pull Request** back to the original upstream repo.toucht
