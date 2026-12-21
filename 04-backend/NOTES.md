@@ -106,3 +106,198 @@ exports.g = 9.8;
 
 * **Consistency rule:** Pick **one** style (`commonjs` or `module`) per project directory.
 * **Switching `MyProject` to `import`:** **Replace** `"type": "commonjs"` with `"type": "module"` in `package.json` (never add a second `"type"` key, and keep trailing commas valid), then install/use packages such as `random-words` (`import { generate } from "random-words";` for v2+).
+
+# Module 33 — Backend 2: Express.js
+
+## 1. Setup & Installation
+Install Express inside its own folder inside `04-backend/`:
+
+```bash
+mkdir expressDir && cd expressDir
+npm init -y
+npm install express
+touch index.js
+```
+
+*(Root `.gitignore` already ignores `node_modules/`, so Express dependencies won't get pushed to GitHub.)*
+
+## 2. Ports, Listening & Testing with Hoppscotch
+* **Port:** A logical endpoint of a network connection used to exchange information between a web server and web clients (commonly `3000` or `8080` for local development).
+* **Starting & stopping:** `app.listen(port, callback)` starts listening for incoming requests on `http://localhost:<port>`. Stop the server in Git Bash with **`Ctrl + C`**.
+* **Hoppscotch requirement:** To hit `http://localhost:3000` from the **Hoppscotch** web app, install the **Hoppscotch browser extension** (or use the Hoppscotch Desktop app), because browsers restrict public HTTPS sites from sending requests directly to local HTTP servers.
+* **Why `app.use` without `res.send()` hangs:** When you log `"request received"` without calling `res.send()`, Git Bash updates immediately, while the browser/Hoppscotch keeps loading because the server never sent a response back.
+
+## 3. Sending Responses (`res.send`)
+`res.send()` sends a response back and ends the request–response cycle:
+* **Plain text:** `res.send("this is a basic response");`
+* **HTML string:** `res.send("<h1>Fruits</h1><ul><li>apple</li><li>banana</li></ul>");`
+* **JS object / array:** Express automatically converts it to JSON (`Content-Type: application/json`).
+* **One-response rule:** Calling `res.send()` twice for the same request throws **`ERR_HTTP_HEADERS_SENT`**.
+
+## 4. Routing (`app.get`, `app.post`)
+* **Routing** is the process of selecting a path for traffic inside a network, or between/across multiple networks. In Express, it maps an **HTTP method + URL path** to a specific handler function.
+* **`GET`** — used to request/fetch data (what a browser address bar sends when you visit a URL).
+* **`POST`** — used to send/submit data to the server (test with **Hoppscotch**, Postman, `curl`, or an HTML form—browsers don't send `POST` from the URL bar).
+* **No duplicate routes:** If you define `app.get("/", ...)` twice, Express runs only the **first** one and never reaches the second.
+
+### Why `app.get("*", ...)` Failed (Express 4 vs. Express 5)
+* **Express 4:** `app.get("*", ...)` worked as a catch-all wildcard for GET requests.
+* **Express 5** *(installed by default via `npm install express`)*: Upgraded `path-to-regexp` to v8, which rejects bare `*` wildcards and crashes with a `PathError` (`Missing parameter name at index 1: *`).
+
+| Approach | Express 4 | Express 5 | HTTP Methods Covered |
+| :--- | :--- | :--- | :--- |
+| `app.get("*", handler)` | Works | **Crashes (`PathError`)** | GET only |
+| `app.get("/{*splat}", handler)` | Not needed | Works *(incl. `/`)* | GET only |
+| **`app.use((req, res) => ...)`** | **Works** | **Works** | **All methods (`GET`, `POST`, etc.)** |
+
+### Why Catch-All `app.use()` Must Be Written *Below* `app.get` / `app.post`
+* **Top-to-bottom matching:** Express evaluates handlers strictly in the order they appear in your file. The first handler whose method and path match runs—and if it calls `res.send()` (without calling `next()`), Express **stops searching** the remaining routes.
+* **No path = matches everything:** Calling `app.use((req, res) => ...)` with no path argument acts as a universal wildcard matching **every URL and every HTTP method** (`GET`, `POST`, `PUT`, `DELETE`, etc.).
+* **What goes wrong if placed too high:** If `app.use(...)` sits *above* `app.post("/")`, a `POST /` request hits `app.use(...)` first, receives `"this path doesn't exist"`, and **`app.post("/")` is never reached**.
+* **Correct order in `index.js`:**
+  1. Specific routes (`app.get("/")`, `app.get("/apple")`, `app.post("/")`, `app.get("/search")`)
+  2. Dynamic routes (`app.get("/:username/:id")`)
+  3. Catch-all 404 handler (`app.use((req, res) => res.status(404).send("..."))`)
+  4. `app.listen(port, ...)` at the bottom
+* **Status code reminder:** Always use **`404`** (*Not Found*) for nonexistent paths—not `200` (*OK*).
+
+## 5. Nodemon (Auto-Restart Tool)
+* **Nodemon** automatically restarts the Node server whenever you save code changes, removing the need to manually press `Ctrl + C` and re-run `node index.js`.
+* **Global install (recommended):** `npm install -g nodemon`
+* **Run server:** `nodemon index.js`
+* **Manual restart while running:** type **`rs`** and press Enter.
+* **Sample Bash output:**
+  ```text
+  [nodemon] 3.1.14
+  [nodemon] to restart at any time, enter `rs`
+  [nodemon] watching path(s): *.*
+  [nodemon] watching extensions: js,mjs,cjs,json
+  [nodemon] starting `node index.js`
+  Example app listening on port 3000
+  [nodemon] restarting due to changes...
+  [nodemon] starting `node index.js`
+  Example app listening on port 3000
+  ```
+* *(Modern Node.js also offers built-in `node --watch index.js`, though the course uses `nodemon`.)*
+
+## 6. Path Parameters (`req.params`)
+* Variables embedded directly in the URL path using a colon (`:`):
+  ```js
+  app.get("/:username/:id", (req, res) => {
+    let { username, id } = req.params;
+    res.send(`welcome to username : ${username} : id:${id}`);
+  });
+  ```
+* Visiting `http://localhost:3000/sagarika/101` sets `req.params` to `{ username: "sagarika", id: "101" }`.
+* **Ordering tip:** Place fixed routes (like `/search`) before single-segment dynamic routes (like `/:username`) so static URLs aren't accidentally treated as parameter values.
+
+## 7. Query Strings (`req.query`)
+* Extra `key=value` pairs appended after `?` and separated by `&`:
+  * Example URL (Hoppscotch): `http://localhost:3000/search?q=apple&color=green`
+  * Parsed `req.query`: `{ q: "apple", color: "green" }`
+* **Use `return` on early responses:**
+  ```js
+  app.get("/search", (req, res) => {
+    let { q } = req.query;
+    if (!q) {
+      return res.send("<h1>nothing searched</h1>");
+    }
+    res.send(`<h1>search results : ${q}</h1>`);
+  });
+  ```
+  Without `return`, requesting `/search` with no `q` executes both `res.send()` calls and crashes with `ERR_HTTP_HEADERS_SENT`.
+
+
+  # Module 34 — Backend 3: EJS (Embedded JavaScript Templates)
+
+## 1. What is EJS & Setup
+* **EJS** is a templating language that lets you generate dynamic **HTML markup using plain JavaScript**.
+* **Setup inside `04-backend/EJSDIR/`:**
+  ```bash
+  mkdir EJSDIR && cd EJSDIR
+  npm init -y
+  npm install express ejs
+  mkdir views public
+  ```
+* **Why we don't write `require("ejs")`:** Even though you *must* install `ejs` via npm, calling `app.set("view engine", "ejs")` tells Express to load `ejs` internally when rendering templates.
+* **`res.send()` vs. `res.render()`:**
+  * `res.send()` — sends plain text, small inline HTML strings, or JSON directly.
+  * `res.render("home.ejs", data)` — compiles an `.ejs` template file (located inside `views/`), injects optional JS data, and sends the final HTML to the client. *(With `view engine` set to `ejs`, `res.render("home")` also works.)*
+
+## 2. The `views` Directory Lookup Issue & `__dirname` Fix
+* **Situation:** Running `nodemon index.js` from *inside* `EJSDIR/` worked fine. After moving one folder up (`cd ..` into `web-dev-sprint/`) and running `nodemon EJSDIR/index.js`, Express failed to find `home.ejs`.
+* **Root cause:** By default, Express looks for a `views/` folder relative to the **Current Working Directory (`process.cwd()`)** where the terminal command was launched (`web-dev-sprint/views`), **not** relative to the folder where `index.js` actually lives (`web-dev-sprint/EJSDIR/views`).
+* **The fix:**
+  ```js
+  const path = require("path");
+  app.set("views", path.join(__dirname, "views"));
+  ```
+* **How it prevents the error:**
+  * `__dirname` is a built-in Node.js (CommonJS) variable containing the **absolute path to the folder holding the current JS file (`index.js`)**.
+  * `path.join(__dirname, "views")` safely builds the exact path (`.../web-dev-sprint/EJSDIR/views`) using OS-appropriate separators.
+  * Now `res.render("home.ejs")` finds the template reliably whether you start the server from inside `EJSDIR/`, from `web-dev-sprint/`, or from anywhere else.
+  * *(Apply the same `path.join(__dirname, "public")` pattern to `express.static(...)` for the exact same reason.)*
+
+## 3. Interpolation Syntax & EJS Tags
+**Interpolation** means embedding expressions inside marked-up text—just like JS template literals (`` `this is my name ${name}.` ``). EJS provides tags to embed JS directly inside `.ejs` templates:
+
+| Tag | Name | Purpose | Prints Output? |
+| :--- | :--- | :--- | :--- |
+| **`<%= value %>`** | Escaped output | Evaluates JS and inserts result as safe **plain text** (escapes `<`, `>`, `&` to help prevent XSS) | Yes (escaped) |
+| **`<%- value %>`** | Unescaped output | Evaluates JS and inserts **raw HTML** directly (used for `include()` partials & trusted HTML) | Yes (raw HTML) |
+| **`<% code %>`** | Scriptlet tag | Runs JS **control flow** (`if`, `else`, `for`) with no printed output | No |
+| **`<%# comment %>`** | Comment tag | Template comment ignored during rendering and absent from sent HTML | No |
+
+## 4. Passing Data to EJS
+Pass an object as the second argument to `res.render(template, dataObject)`. Every key becomes a variable inside that `.ejs` file:
+
+* **`index.js`:**
+  ```js
+  app.get("/rolldice", (req, res) => {
+    let diceVal = Math.floor(Math.random() * 6) + 1;
+    res.render("rolldice.ejs", { num: diceVal });
+  });
+  ```
+  *(Always multiply by `6` for a standard 1–6 die; `* 5` + `1` only yields 1–5.)*
+* **`views/rolldice.ejs`:** `<h1>Dice gave value : <%= num %></h1>`
+
+## 5. Conditionals & Loops in EJS
+Every opening JS brace (`{`) inside `<% ... %>` needs a matching closing `<% } %>`:
+
+* **Conditional (`if`):**
+  ```ejs
+  <% if (num == 6) { %>
+      <h2>Nice! Roll dice again.</h2>
+  <% } %>
+  ```
+* **Loop (`for...of`):**
+  ```ejs
+  <ul>
+      <% for (let name of followers) { %>
+          <li><%= name %></li>
+      <% } %>
+  </ul>
+  ```
+* **Instagram dynamic route tip:** If you pass `instaData[username]` from `data.json`, always check `if (data)` before calling `res.render(...)` and return `res.status(404)` for missing usernames so EJS doesn't crash on `undefined`. Also prefer `/ig/:username` when adding more routes so automatic browser requests like `/favicon.ico` don't hit `/:username`.
+
+## 6. Serving Static Files (`express.static`)
+* Static assets (CSS, frontend JS, images) live in a `public/` folder served via middleware:
+  ```js
+  app.use(express.static(path.join(__dirname, "public")));
+  ```
+* **Crucial URL rule:** Express treats `public/` itself as the web root for static assets. Link CSS in EJS as:
+  * Correct: `<link rel="stylesheet" href="/style.css">`
+  * Wrong: `<link rel="stylesheet" href="public/style.css">` *(causes 404)*
+  * Risky: `<link rel="stylesheet" href="style.css">` *(no leading `/` breaks on nested routes like `/ig/cats`)*
+
+## 7. Includes / Partials (`<%- include(...) %>`)
+* **Partials** let you reuse repeated sections (`head`, `navbar`, `footer`) across multiple `.ejs` pages instead of copy-pasting markup.
+* Place partials in `views/includes/` (e.g., `views/includes/head.ejs`).
+* Include them using **`<%-`** (unescaped HTML), **not** `<%=`:
+  ```ejs
+  <%- include("includes/head.ejs") %>
+  ```
+* **`<%=` vs. `<%-`:**
+  * `<%= include("includes/head.ejs") %>` **HTML-escapes** the output—the browser prints raw `<head>...</head>` text on the screen instead of applying the tags.
+  * `<%- include("includes/head.ejs") %>` **renders the HTML unescaped**, so the browser parses the `<head>` and loads `/style.css` properly.
+* **Path resolution:** `include()` resolves paths relative to the **current `.ejs` file**, not `index.js` or `process.cwd()`.
