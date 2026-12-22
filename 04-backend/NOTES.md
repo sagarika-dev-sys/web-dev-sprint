@@ -301,3 +301,199 @@ Every opening JS brace (`{`) inside `<% ... %>` needs a matching closing `<% } %
   * `<%= include("includes/head.ejs") %>` **HTML-escapes** the output—the browser prints raw `<head>...</head>` text on the screen instead of applying the tags.
   * `<%- include("includes/head.ejs") %>` **renders the HTML unescaped**, so the browser parses the `<head>` and loads `/style.css` properly.
 * **Path resolution:** `include()` resolves paths relative to the **current `.ejs` file**, not `index.js` or `process.cwd()`.
+
+# Module 35 — Miscellaneous: GET/POST & JavaScript OOP
+
+## 1. GET vs. POST Requests
+
+| Feature | GET Request | POST Request |
+| :--- | :--- | :--- |
+| **Purpose** | Retrieve/read data from the server | Create, write, or update data on the server |
+| **Where data goes** | **Query string** in the URL (`?user=adam&password=123`) | **Request body** (not shown in URL) |
+| **Data types & size** | String data only; length limited by browsers/servers | Can send text, JSON, form data, files, etc.; much larger payloads |
+| **URL visibility / safety** | Visible in URL, browser history, and server logs (unsafe for passwords) | Hidden from URL and history — **safer than GET**, though **HTTPS** is still required to encrypt the body in transit |
+| **Bookmarkable / Cached** | Typically yes | Typically no |
+
+### Form `action`: Relative vs. Full URL
+* **`action="/register"` (relative):** Works when the HTML page is served by the **same** Express server (`localhost:3000`).
+* **`action="http://localhost:3000/register"` (full URL):** Required when opening `Frontend/index.html` separately (directly in the browser or via Live Server) so the browser knows to submit to the Express backend on port `3000`.
+* **Matching attribute names:** Every `<input name="...">` attribute must match the key destructured in Express (e.g., `name="password"` ↔ `let { user, password } = req.query`).
+
+## 2. Handling GET & POST in Express
+* **Setup:** Initialize npm and install Express inside `04-backend/Miscellaneous/Backend/` (`npm init -y && npm install express`).
+* **Handling `GET`:** Data arrives in `req.query` automatically (no extra parser needed):
+  ```js
+  app.get("/register", (req, res) => {
+    let { user, password } = req.query;
+    res.send(`standard GET response. welcome ${user}!`);
+  });
+  ```
+* **Handling `POST`:** Data arrives in `req.body`, which Express does **not** parse by default. Register both body-parsing middlewares **above** your routes:
+  ```js
+  app.use(express.urlencoded({ extended: true })); // Parses HTML form submissions (x-www-form-urlencoded)
+  app.use(express.json());                         // Parses JSON bodies (application/json)
+
+  app.post("/register", (req, res) => {
+    let { user, password } = req.body || {};
+    res.send(`standard POST response. welcome ${user}!`);
+  });
+  ```
+* **Why Hoppscotch returned `undefined`:** `express.urlencoded()` only parses URL-encoded form data—it **cannot parse JSON**. Adding `express.json()` fixes raw JSON `POST` bodies. Always match Hoppscotch's `Content-Type` header (`application/json` vs. `application/x-www-form-urlencoded`) to the body you send, and restart the server after adding middleware.
+
+## 3. Object-Oriented Programming (OOP) — Prototypes & Prototype Chain
+* **Object Prototypes:** The mechanism by which JavaScript objects inherit features from one another—like a single shared template object containing methods and properties so individual instances don't each need their own copy.
+* **Prototype Chain:** Every object in JavaScript has a built-in property called its **prototype**. Because a prototype is itself an object, it has its own prototype, forming a **prototype chain**. The chain ends when it reaches an object whose prototype is **`null`** (above `Object.prototype`).
+* **Inspecting prototypes in the browser console:**
+  * `arr.__proto__` — reference to the prototype object that `arr` inherits from (`Array.prototype`). *(Modern standard equivalent: `Object.getPrototypeOf(arr)`.)*
+  * `Array.prototype` — actual template object holding array methods (`push`, `pop`, `map`, etc.).
+  * `String.prototype` — actual template object holding string methods (`toUpperCase`, `trim`, etc.).
+* **Modifying a prototype (demo only — avoid in real apps):**
+  ```js
+  arr.__proto__.push = (n) => {
+    console.log("pushing no. =", n);
+  };
+  ```
+  Mutating built-in prototypes overrides that method for every array using that prototype.
+
+## 4. Three Ways to Create Objects in JS
+
+### A. Factory Function (Avoid for Many Instances)
+A regular function that builds and returns a new object:
+```js
+function PersonMaker(name, age) {
+  const person = {
+    name: name,
+    age: age,
+    talk() {
+      console.log(`Hi, my name is ${this.name}`);
+    },
+  };
+  return person;
+}
+
+let p1 = PersonMaker("adam", 25); // creates copy #1 of talk()
+let p2 = PersonMaker("eve", 25);  // creates copy #2 of talk()
+p1.talk === p2.talk;              // false
+```
+* **Why `p1.talk === p2.talk` is `false`:** Every time `PersonMaker()` executes, it allocates a **brand-new object** *and* a **brand-new `talk` function copy** at a separate location in memory. In JS, `===` compares functions by **memory reference**, not by identical code—so two separate copies return `false` and waste memory as object counts grow.
+
+### B. Constructor Function + `new` Operator (Better)
+```js
+function Person(name, age) {
+  this.name = name;
+  this.age = age;
+}
+
+Person.prototype.talk = function () {
+  console.log(`Hi, my name is ${this.name}`);
+};
+
+let p1 = new Person("adam", 25);
+let p2 = new Person("eve", 25);
+p1.talk === p2.talk; // true
+```
+* **What `new` does behind the scenes:**
+  1. Creates a blank plain JS object (`{}`).
+  2. Links that object's prototype to `Person.prototype`.
+  3. Binds `this` inside `Person` to the new object and runs the function body.
+  4. Returns the initialized instance automatically.
+* **Why `p1.talk === p2.talk` is `true`:** Both `p1` and `p2` share the **single** `talk` function stored on `Person.prototype` instead of keeping duplicate copies. *(If you instead put `this.talk = function () {}` inside the constructor body, it creates duplicates just like a factory function.)*
+
+### C. ES6 `class` Syntax (Best / Modern Approach)
+```js
+class Person {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+
+  talk() {
+    console.log(`Hi, my name is ${this.name}`);
+  }
+}
+
+let p1 = new Person("adam", 25);
+let p2 = new Person("eve", 25);
+p1.talk === p2.talk; // true
+```
+* **How it works under the hood:** Classes are **syntactic sugar** over constructor functions and prototypes. Even though `talk()` is written cleanly inside the `class` block, JavaScript still attaches it to `Person.prototype`, so all instances share one copy in memory.
+
+## 5. Inheritance (`extends` & `super`) & Method Overriding
+**Inheritance** allows a child (derived) class to reuse properties and methods from a parent (base) class while adding or customizing its own features.
+
+### Example 1: `Person` → `Student` & `Teacher` (using `super`)
+```js
+class Person {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  talk() {
+    console.log(`Hi, my name is ${this.name}`);
+  }
+}
+
+class Student extends Person {
+  constructor(name, age, marks) {
+    super(name, age); // calls Person's constructor (must run before using "this")
+    this.marks = marks;
+  }
+}
+
+class Teacher extends Person {
+  constructor(name, age, subject) {
+    super(name, age);
+    this.subject = subject;
+  }
+}
+```
+
+### Example 2: Method Overriding (`Mammal` → `Dog` & `Cat`)
+When a child class defines a method with the **same name** as a parent method, the child's version overrides the parent's version for instances of that child class:
+```js
+class Mammal {
+  constructor(name) {
+    this.name = name;
+    this.type = "warm-blooded";
+  }
+  eat() {
+    console.log("I am eating");
+  }
+}
+
+class Dog extends Mammal {
+  constructor(name) {
+    super(name);
+  }
+  bark() {
+    console.log("wooff..");
+  }
+  eat() {
+    console.log("dog is eating"); // overrides Mammal.eat()
+  }
+}
+
+class Cat extends Mammal {
+  constructor(name) {
+    super(name);
+  }
+  meow() {
+    console.log("meow..");
+  }
+  eat() {
+    console.log("cat is eating"); // overrides Mammal.eat()
+  }
+}
+```
+*(Tip: Call `super.eat()` inside a child's `eat()` method whenever you want to extend the parent behavior instead of completely replacing it.)*
+
+## 6. OOP Summary Sheet (Quick Revision Q&A)
+* **Qs1. What is OOP?** A programming paradigm built around classes and objects that structures code into simple, reusable blueprints (classes) used to create individual object instances.
+* **Qs2. Benefits of OOP in JS:** Improved code organization, reusability, better maintainability, and closer modeling of real-world entities.
+* **Qs3. Object vs. Class:** An **object** is a standalone entity with properties, methods, and a type (created directly, via factories, or via constructors/classes). A **class** is the blueprint used to create objects.
+* **Qs4. Constructor function:** A special function used with `new` to create and initialize objects with instance properties (shared methods belong on `Constructor.prototype`).
+* **Qs5. Prototype chain:** Every object has a built-in prototype, which is itself an object with its own prototype—chaining upward until a prototype of **`null`** is reached.
+* **Qs6. Constructor vs. Class:** A constructor function directly creates and initializes objects; a class defines the cleaner framework/blueprint (classes are syntactic sugar over constructor functions and prototypes).
+* **Qs7. Why is `new` used?** To create a fresh instance of an object, link its prototype to the constructor's `prototype`, bind `this` to that new object, and return it.
+* **Qs8. Inheritance:** The ability of a class (`extends`) to derive properties and methods from a parent class while defining its own.
+* **Qs9. `super` keyword:** References the parent class inside a child class—used to invoke the parent's constructor (`super(...)`) or access parent methods (`super.method()`).
