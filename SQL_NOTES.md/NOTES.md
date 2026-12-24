@@ -381,3 +381,62 @@ TRUNCATE TABLE employee;
 | **Rename table** | `ALTER TABLE tbl RENAME TO new_tbl;` | `ALTER TABLE employee RENAME TO staff;` |
 | **Change column (rename + type/constraint)** | `ALTER TABLE tbl CHANGE COLUMN old new new_type new_constraint;` | `ALTER TABLE staff CHANGE COLUMN age emp_age TINYINT UNSIGNED;` |
 | **Modify column (type/constraint only)** | `ALTER TABLE tbl MODIFY col new_type new_constraint;` | `ALTER TABLE staff MODIFY name VARCHAR(50) NOT NULL;` |
+
+
+
+# Module 39 — Backend 5: Node with SQL (`delta_app`)
+
+## 1. Connecting Backend to SQL (Architecture)
+* **Request flow:**
+  `Client (Frontend / Browser)` ⇄ `Server (Express APIs)` → **`mysql2` package** → **`SQL Database (MySQL)`**
+* Express handles routes and renders EJS views; `mysql2` acts as the bridge that opens a connection, sends SQL queries from JS, and returns rows/results in callbacks.
+* **Packages used in this module:** `express`, `ejs`, `mysql2`, `@faker-js/faker`, and `method-override` (for `PATCH` and `DELETE` HTML forms).
+* **`connection.end()` rule:** Use it at the end of a **standalone, one-shot script** (like bulk seeding) so the Node script exits cleanly. Do **not** call it at top level inside an Express server file, or it closes the connection before route requests arrive.
+
+## 2. Four Ways to Work with MySQL
+1. **MySQL Workbench** — Visual GUI for inspecting schemas, tables, and running queries manually.
+2. **`mysql2` package (in Node.js)** — Connects your Express server/API routes directly to MySQL from JavaScript.
+3. **MySQL CLI** — Terminal client for quick database/table commands.
+4. **`.sql` files (`schema.sql`)** — Store reusable `CREATE TABLE` / schema scripts in one file to initialize or rebuild tables cleanly.
+
+## 3. `@faker-js/faker` & What Our Bulk-Insert Script Did
+* **Why Faker?** Generates realistic mock data (UUIDs, usernames, emails, passwords) so you can populate a test database quickly instead of typing rows by hand.
+* **Step-by-step summary of the 100-user seed script** *(code saved separately in project folder)*:
+  1. Imported `faker` from `@faker-js/faker` and the `mysql2` driver.
+  2. Opened a single connection to the local `delta_app` MySQL database on `localhost` using `mysql.createConnection(...)` (keep the password in `.env` rather than committing it).
+  3. Defined a helper function (`getRandomUser`) that returns a 4-element array representing one user row: `[uuid, username, email, password]`.
+  4. Wrote a bulk parameterized query using a single `?` placeholder: `INSERT INTO user (id, username, email, password) VALUES ?`.
+  5. Looped 100 times to push 100 generated user arrays into a parent `data` array (creating an array of arrays).
+  6. Called `connection.query(q, [data], callback)` — wrapping `data` inside `[data]` is what tells `mysql2` to expand all 100 sub-arrays into multi-row `VALUES (...), (...), ...` safely.
+  7. Logged either the error message (`err.message`) on failure or the insert result object (affected rows, etc.) on success.
+  8. Called `connection.end()` to close the one-time seeding connection cleanly after queuing the query.
+
+## 4. `delta_app` Express + MySQL Routes
+
+| Method & Route | Purpose | SQL Operation | View / Response |
+| :--- | :--- | :--- | :--- |
+| **`GET /`** | Fetch & show total number of users | `SELECT count(*) FROM user` → read `result[0]["count(*)"]` | Renders `home.ejs` with `{ count }` |
+| **`GET /user`** | Fetch & display all users (`id`, `username`, `email`) | `SELECT id, username, email FROM user` *(slide used `SELECT *`)* | Renders `users.ejs` with `{ data }` |
+| **`GET /user/:id/edit`** | Show edit-username form for one user (asks for password) | `SELECT * FROM user WHERE id = ?` | Renders edit form EJS (`edit.ejs`) |
+| **`PATCH /user/:id`** | Update username if entered password matches DB password | Verify password, then `UPDATE user SET username = ? WHERE id = ?` | Redirects to `/user` (or error text on mismatch) |
+| **`GET /user/new`** *(HW 1)* | Show form to add a new user | — | Renders `new.ejs` |
+| **`POST /user`** *(HW 1)* | Insert a newly submitted user into DB | `INSERT INTO user (id, username, email, password) VALUES (?, ?, ?, ?)` | Redirects to `/user` |
+| **`GET /user/:id/delete`** *(HW 2)* | Show confirm-delete form (asks for email & password) | `SELECT * FROM user WHERE id = ?` | Renders `delete.ejs` |
+| **`DELETE /user/:id`** *(HW 2)* | Delete user only if email & password match DB record | Verify email + password, then `DELETE FROM user WHERE id = ?` | Redirects to `/user` |
+
+*(Place `GET /user/new` **above** `GET /user/:id/...` if you ever add a `GET /user/:id` route so `"new"` is not captured as an `:id` parameter.)*
+
+## 5. Key Gotchas & Best Practices for Node + SQL
+* **Handle DB errors inside the callback, not outer `try/catch`:**
+  ```js
+  connection.query(q, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send("some error occurred");
+    }
+    res.render("users.ejs", { data: result });
+  });
+  ```
+* **Always use `?` placeholders:** Pass values as a separate array argument (`[id]`, `[newUsername, id]`, or `[data]` for bulk inserts) instead of inserting `${req.body...}` directly into SQL strings, preventing syntax bugs and SQL injection.
+* **Form middleware for `PATCH` & `DELETE`:** Register `express.urlencoded({ extended: true })` and `methodOverride("_method")` above routes, then submit edit/delete forms with `method="POST"` and `?_method=PATCH` or `?_method=DELETE`.
+* **Column name & casing match:** Double-check that template keys (like `result[0]["count(*)"]` or `user.password`) match the exact column/alias name returned by MySQL (`SELECT count(*) AS count` makes reading `result[0].count` cleaner).
