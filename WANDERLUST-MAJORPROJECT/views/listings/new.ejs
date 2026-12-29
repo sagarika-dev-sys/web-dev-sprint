@@ -1,0 +1,143 @@
+<% layout('/layouts/boilerplate') %>
+<div class="row justify-content-center mt-3">
+  <div class="col-12 md:col-8">
+    <h3>Create a New Listing</h3>
+    <form
+      method="POST"
+      action="/listings"
+      novalidate
+      data-bs-validate
+      enctype="multipart/form-data"
+    >
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input
+          id="title"
+          name="listing[title]"
+          placeholder="Add a catchy title"
+          type="text"
+          class="form-control"
+          required
+        />
+        <div class="valid-feedback">Title looks good!</div>
+        <div class="invalid-feedback">Please enter a title.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea
+          id="description"
+          name="listing[description]"
+          class="form-control"
+          placeholder="Enter description"
+          required
+        ></textarea>
+        <div class="valid-feedback">Description looks good!</div>
+        <div class="invalid-feedback">Please enter a short description.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Upload Listing Image</label>
+        <div class="d-flex align-items-stretch gap-2">
+          <input
+            id="image"
+            name="listing[image]"
+            type="file"
+            accept="image/*"
+            class="d-none"
+          />
+          <label
+            for="image"
+            class="btn-solid theme-secondary d-flex align-items-center mb-0"
+            style="cursor: pointer; white-space: nowrap;"
+          >
+            Choose File
+          </label>
+          <input
+            id="imageFileName"
+            type="text"
+            class="form-control"
+            placeholder="No file chosen"
+            style="cursor: pointer;"
+            readonly
+          />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="mb-3 col-12 md:col-4">
+          <label for="price" class="form-label">Price</label>
+          <input
+            id="price"
+            name="listing[price]"
+            placeholder="1200"
+            class="form-control"
+            required
+          />
+          <div class="valid-feedback">Price looks good!</div>
+          <div class="invalid-feedback">Please enter a valid Price</div>
+        </div>
+
+        <div class="mb-3 col-12 md:col-8">
+          <label for="country" class="form-label">Country</label>
+          <input
+            id="country"
+            name="listing[country]"
+            placeholder="India"
+            type="text"
+            class="form-control"
+            required
+          />
+          <div class="valid-feedback">Country looks good!</div>
+          <div class="invalid-feedback">Country name should be valid.</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input
+          id="location"
+          name="listing[location]"
+          placeholder="Jaipur"
+          type="text"
+          class="form-control"
+          required
+        />
+        <div class="valid-feedback">Location looks good!</div>
+        <div class="invalid-feedback">Location should be valid.</div>
+      </div>
+    <div class="mb-3">
+  <label for="category" class="form-label">Category</label>
+  <select id="category" name="listing[category]" class="form-select" required>
+    <option value="" selected disabled>Select a category</option>
+    <option value="trending">Trending</option>
+    <option value="rooms">Rooms</option>
+    <option value="iconic-cities">Iconic Cities</option>
+    <option value="mountains">Mountains</option>
+    <option value="castles">Castles</option>
+    <option value="amazing-pools">Amazing Pools</option>
+    <option value="camping">Camping</option>
+    <option value="farms">Farms</option>
+    <option value="arctic">Arctic</option>
+    <option value="deserts">Deserts</option>
+  </select>
+  <div class="invalid-feedback">Please select a category!</div>
+</div>
+      <button type="submit" class="btn-solid theme-danger mt-2">Add</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const imageInput = document.getElementById("image");
+  const imageFileName = document.getElementById("imageFileName");
+
+  imageFileName.addEventListener("click", () => {
+    imageInput.click();
+  });
+
+  imageInput.addEventListener("change", () => {
+    imageFileName.value =
+      imageInput.files.length > 0 ? imageInput.files[0].name : "";
+  });
+</script>

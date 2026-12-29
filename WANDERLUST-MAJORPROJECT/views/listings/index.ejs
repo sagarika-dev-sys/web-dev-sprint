@@ -1,0 +1,172 @@
+<% layout('/layouts/boilerplate') %>
+<style>
+  #filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter {
+    text-align: center;
+    margin-right: 2rem;
+    margin-top: 2rem;
+    opacity: 0.7;
+    text-decoration: none;
+    color: inherit;
+  }
+  .filter:hover {
+    opacity: 1;
+    cursor: pointer;
+  }
+  .filter p {
+    font-size: 0.8rem;
+  }
+  .tax-toggle {
+    border: 1px solid #d1d5db;
+    border-radius: 1rem;
+    height: 3.1rem;
+    padding: 0 1rem;
+    margin-left: auto;
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #ffffff;
+    white-space: nowrap;
+  }
+  .tax-toggle label {
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+  }
+  .tax-switch-input {
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 999px;
+    background-color: #6b7280;
+    border: 2px solid #6b7280;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .tax-switch-input::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transition: transform 0.2s ease;
+  }
+  .tax-switch-input:checked {
+    background-color: #222222;
+    border-color: #222222;
+  }
+  .tax-switch-input:checked::before {
+    transform: translateX(20px);
+  }
+  .tax-switch-input:focus-visible {
+    outline: 2px solid #222222;
+    outline-offset: 2px;
+  }
+  .tax-info {
+    display: none;
+  }
+</style>
+
+<div id="filters">
+  <a href="/listings?category=trending" class="filter">
+    <div><i class="fa-solid fa-fire"></i></div>
+    <p>Trending</p>
+  </a>
+  <a href="/listings?category=rooms" class="filter">
+    <div><i class="fa-solid fa-bed"></i></div>
+    <p>Rooms</p>
+  </a>
+  <a href="/listings?category=iconic-cities" class="filter">
+    <div><i class="fa-solid fa-mountain-city"></i></div>
+    <p>Iconic Cities</p>
+  </a>
+  <a href="/listings?category=mountains" class="filter">
+    <div><i class="fa-solid fa-mountain"></i></div>
+    <p>Mountains</p>
+  </a>
+  <a href="/listings?category=castles" class="filter">
+    <div><i class="fa-brands fa-fort-awesome"></i></div>
+    <p>Castles</p>
+  </a>
+  <a href="/listings?category=amazing-pools" class="filter">
+    <div><i class="fa-solid fa-person-swimming"></i></div>
+    <p>Amazing pools</p>
+  </a>
+  <a href="/listings?category=camping" class="filter">
+    <div><i class="fa-solid fa-campground"></i></div>
+    <p>Camping</p>
+  </a>
+  <a href="/listings?category=farms" class="filter">
+    <div><i class="fa-solid fa-tractor"></i></div>
+    <p>Farms</p>
+  </a>
+  <a href="/listings?category=arctic" class="filter">
+    <div><i class="fa-regular fa-snowflake"></i></div>
+    <p>Arctic</p>
+  </a>
+  <a href="/listings?category=deserts" class="filter">
+    <div><i class="fa-solid fa-sun"></i></div>
+    <p>Deserts</p>
+  </a>
+
+  <div class="tax-toggle">
+    <label for="flexSwitchCheckDefault">Display total before taxes</label>
+    <input
+      class="tax-switch-input"
+      type="checkbox"
+      role="switch"
+      id="flexSwitchCheckDefault"
+    />
+  </div>
+</div>
+
+<div class="row g-3">
+  <% for (let listing of allListings) { %>
+    <div class="col-12 md:col-4 lg:col-4">
+      <a href="/listings/<%= listing._id %>" class="listing-link">
+        <section class="card h-100">
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="listing_img"
+            style="height: 20rem; width: 100%; object-fit: cover;"
+          />
+          <div class="card-img-overlay"></div>
+          <div class="card-body">
+            <p class="card-text">
+              <b><%= listing.title %></b><br />
+              &#8377; <%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %> / night
+              <i class="tax-info">&nbsp; &nbsp;+18% GST</i>
+            </p>
+          </div>
+        </section>
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  const taxSwitch = document.getElementById("flexSwitchCheckDefault");
+  if (taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+      const taxInfo = document.getElementsByClassName("tax-info");
+      for (const info of taxInfo) {
+        info.style.display = taxSwitch.checked ? "inline" : "none";
+      }
+    });
+  }
+</script>
